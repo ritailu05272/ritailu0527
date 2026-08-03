@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AA-FOUNDATION // ACE-ATTORNEY DATABASE</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05070a;
+    --bg2:#0a0f0a;
+    --green:#39ff6a;
+    --green-dim:#1e6b34;
+    --grey:#7c8a80;
+    --red:#ff1f3d;
+    --red-dim:#5c0e18;
+    --amber:#ffb020;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;
+    background:var(--bg);
+    color:var(--green);
+    font-family:'Share Tech Mono', monospace;
+    min-height:100vh;
+    min-height:100dvh;
+    overflow-x:hidden;
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
+    -webkit-tap-highlight-color:transparent;
+    overscroll-behavior-y:none;
+  }
+  #screen{
+    position:relative;
+    max-width:820px;
+    margin:0 auto;
+    min-height:100vh;
+    min-height:100dvh;
+    padding:40px 28px 70px;
+  }
+  .scanlines{
+    pointer-events:none;
+    position:fixed;inset:0;
+    background:repeating-linear-gradient(
+      to bottom,
+      rgba(0,0,0,0) 0px,
+      rgba(0,0,0,0.15) 1px,
+      rgba(0,0,0,0) 3px
+    );
+    z-index:50;
+    mix-blend-mode:multiply;
+  }
+  .vignette{
+    pointer-events:none;
+    position:fixed;inset:0;
+    box-shadow: inset 0 0 180px 60px rgba(0,0,0,0.85);
+    z-index:49;
+  }
+  header.term-header{
+    font-family:'VT323', monospace;
+    font-size:22px;
+    color:var(--grey);
+    border-bottom:1px solid var(--green-dim);
+    padding-bottom:10px;
+    margin-bottom:26px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    letter-spacing:1px;
+  }
+  header.term-header .header-right{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:4px;
+  }
+  header.term-header .blink{
+    animation:blink 1.1s steps(1) infinite;
+  }
+  header.term-header .page-indicator{
+    font-family:'Share Tech Mono', monospace;
+    font-size:11px;
+    letter-spacing:.5px;
+    color:var(--grey);
+  }
+  @keyframes blink{50%{opacity:0;}}
+
+  #log{
+    min-height:260px;
+  }
+  #log.readable{
+    cursor:pointer;
+    min-height:60vh;
+  }
+  .read-prompt{
+    color:var(--grey);
+    font-size:12px;
+    letter-spacing:2px;
+    margin-top:22px;
+    animation:blink 1.2s steps(1) infinite;
+    user-select:none;
+  }
+  .line{
+    margin:0 0 14px;
+    line-height:1.85;
+    font-size:16px;
+    white-space:pre-wrap;
+    opacity:0;
+    transform:translateY(4px);
+    transition:opacity .4s ease, transform .4s ease;
+  }
+  .line.show{opacity:1;transform:translateY(0);}
+  .line.meta{color:var(--grey);font-size:13px;}
+  .line.system{color:var(--green);}
+  .line.system.fail{color:var(--red);}
+  .line.system.pending{color:var(--amber);}
+  .line.corrupt{
+    color:#ff5566;
+    font-size:13px;
+    letter-spacing:.5px;
+    text-shadow:1px 0 #00fff9, -1px 0 #ff00c8;
+  }
+  .line.date{
+    font-family:'VT323', monospace;
+    font-size:24px;
+    color:var(--amber);
+    margin-top:8px;
+    letter-spacing:1px;
+  }
+  .line.entity{color:#4da6ff;}
+  .line.entity.big{font-size:20px;}
+  .line.diary{color:#fff;}
+  .line.diary.red{color:#ff3b47;}
+  .line.diary.big{font-size:22px;}
+  .line.diary.bold{font-weight:bold;}
+  .line.diary.italic{font-style:italic;}
+  .line.diary.flick{animation:lineFlicker 1.1s steps(2) infinite;}
+  @keyframes lineFlicker{
+    0%,100%{opacity:1;}
+    45%{opacity:.25;}
+    55%{opacity:.9;}
+    70%{opacity:.15;}
+  }
+  .line.narr{color:#d7dcd4;}
+  .line.whisper{
+    color:var(--red);
+    font-style:italic;
+    letter-spacing:.5px;
+  }
+
+  .footnote{
+    color:var(--amber);
+    cursor:pointer;
+    font-size:11px;
+    margin-left:1px;
+    text-decoration:underline;
+    text-underline-offset:2px;
+  }
+  .footnote:hover{color:var(--red);}
+
+  #controls{
+    margin-top:30px;
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .appendix-hook{
+    min-height:160px;
+    width:100%;
+    cursor:pointer;
+  }
+  button{
+    background:transparent;
+    border:1px solid var(--green-dim);
+    color:var(--green);
+    font-family:'Share Tech Mono', monospace;
+    font-size:14px;
+    padding:10px 18px;
+    cursor:pointer;
+    letter-spacing:1px;
+    transition:background .2s, color .2s, border-color .2s;
+  }
+  button:hover{
+    background:var(--green);
+    color:#000;
+  }
+  button.danger-btn{border-color:var(--red-dim);color:var(--red);}
+  button.danger-btn:hover{background:var(--red);color:#000;}
+  button:disabled{opacity:.3;cursor:default;}
+  button:disabled:hover{background:transparent;color:var(--green);}
+
+  .waveform-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+    width:100%;
+    padding:8px 0 4px;
+  }
+  .waveform-label{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    color:var(--grey);
+    letter-spacing:1px;
+  }
+  .waveform-label .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--red);
+    animation:blink 1s steps(1) infinite;
+  }
+  .waveform-bars{
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    gap:3px;
+    height:60px;
+    width:100%;
+    max-width:360px;
+  }
+  .waveform-bars .bar{
+    width:5px;
+    min-height:5px;
+    height:5px;
+    background:var(--green);
+    border-radius:1px;
+  }
+
+  .cursor::after{
+    content:"█";
+    animation:blink 1s steps(1) infinite;
+    margin-left:2px;
+  }
+
+  .glitching{
+    animation:glitchShift .25s steps(2) infinite;
+  }
+  @keyframes glitchShift{
+    0%{transform:translate(0,0);}
+    25%{transform:translate(-2px,1px);}
+    50%{transform:translate(2px,-1px);}
+    75%{transform:translate(-1px,-1px);}
+    100%{transform:translate(0,0);}
+  }
+
+  body.screen-shake #screen{animation:shake .35s linear;}
+  @keyframes shake{
+    0%{transform:translate(0,0);}
+    20%{transform:translate(-6px,3px);}
+    40%{transform:translate(6px,-4px);}
+    60%{transform:translate(-4px,4px);}
+    80%{transform:translate(4px,-2px);}
+    100%{transform:translate(0,0);}
+  }
+
+  body.flicker::before{
+    content:"";
+    position:fixed;inset:0;
+    background:#fff;
+    opacity:0;
+    z-index:70;
+    pointer-events:none;
+    animation:flickerFx .5s steps(6);
+  }
+  @keyframes flickerFx{
+    0%{opacity:.75;} 15%{opacity:0;} 30%{opacity:.5;}
+    45%{opacity:0;} 60%{opacity:.35;} 100%{opacity:0;}
+  }
+
+  #login-screen{
+    position:fixed;inset:0;
+    z-index:400;
+    background:var(--bg);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .login-box{
+    width:100%;
+    max-width:420px;
+    border:1px solid var(--green-dim);
+    padding:36px 28px;
+    text-align:center;
+  }
+  .login-eyebrow{
+    font-size:12px;
+    color:var(--grey);
+    letter-spacing:1px;
+    margin-bottom:20px;
+  }
+  .login-title{
+    font-family:'VT323', monospace;
+    font-size:34px;
+    color:var(--green);
+    letter-spacing:4px;
+    margin-bottom:22px;
+  }
+  .login-fandom{
+    color:#4da6ff;
+    font-size:12px;
+    line-height:1.9;
+    letter-spacing:.3px;
+    margin-bottom:16px;
+  }
+  .login-warning{
+    border-top:1px solid var(--green-dim);
+    border-bottom:1px solid var(--green-dim);
+    color:var(--amber);
+    font-size:12px;
+    line-height:1.7;
+    letter-spacing:.3px;
+    padding:12px 2px;
+    margin-bottom:22px;
+    text-align:left;
+  }
+  .login-label{
+    display:block;
+    font-size:13px;
+    color:var(--grey);
+    margin-bottom:14px;
+  }
+  #login-input{
+    width:100%;
+    background:#000;
+    border:1px solid var(--green-dim);
+    color:var(--green);
+    font-family:'Share Tech Mono', monospace;
+    font-size:16px;
+    padding:12px 10px;
+    outline:none;
+    text-align:center;
+    margin-bottom:18px;
+  }
+  #login-input:focus{border-color:var(--green);}
+  #login-form.hide{display:none;}
+  #login-reject{
+    display:none;
+    color:#4da6ff;
+    font-family:'VT323', monospace;
+    font-size:30px;
+    letter-spacing:2px;
+    padding:14px 0 6px;
+  }
+  #login-reject.show{display:block;}
+
+  #finale-overlay{
+    position:fixed;inset:0;
+    z-index:190;
+    background:#000;
+    overflow:hidden;
+  }
+  .finale-greeting{
+    position:absolute;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    font-family:'VT323', monospace;
+    font-size:44px;
+    color:#4da6ff;
+    letter-spacing:2px;
+    text-align:center;
+    padding:0 24px;
+    max-width:90%;
+  }
+  .finale-word{
+    position:absolute;
+    color:#4da6ff;
+    font-family:'Share Tech Mono', monospace;
+    white-space:nowrap;
+    opacity:.88;
+    pointer-events:none;
+  }
+
+  #footnote-overlay{
+    position:fixed;inset:0;
+    background:rgba(0,0,0,.78);
+    z-index:120;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  #footnote-overlay.active{display:flex;}
+  #footnote-box{
+    background:#000;
+    border:1px solid var(--green-dim);
+    max-width:460px;
+    width:100%;
+    padding:22px 24px;
+  }
+  #footnote-box .fn-label{
+    font-family:'VT323', monospace;
+    font-size:20px;
+    color:var(--amber);
+    letter-spacing:1px;
+    margin-bottom:10px;
+  }
+  #footnote-box .fn-text{
+    color:var(--green);
+    font-size:14px;
+    line-height:1.8;
+    white-space:pre-wrap;
+  }
+  #footnote-box .fn-close{
+    margin-top:20px;
+  }
+
+  #lockdown{
+    position:fixed;inset:0;
+    background:#000;
+    z-index:110;
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:30px;
+    overflow-y:auto;
+  }
+  #lockdown.active{display:flex;}
+  .lockdown-block{
+    max-width:560px;
+  }
+  #lockdown h1{
+    font-family:'VT323', monospace;
+    font-size:52px;
+    color:var(--red);
+    letter-spacing:8px;
+    margin:0 0 20px;
+    animation:pulseRed 1.1s ease-in-out infinite;
+  }
+  @keyframes pulseRed{
+    0%,100%{opacity:1;text-shadow:0 0 10px rgba(255,31,61,.6);}
+    50%{opacity:.55;text-shadow:0 0 30px rgba(255,31,61,1);}
+  }
+  #lockdown p{
+    color:var(--grey);
+    font-size:14px;
+    max-width:520px;
+    line-height:1.8;
+    margin:0;
+  }
+  #archived-panel{
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    margin-top:34px;
+    opacity:0;
+    transition:opacity .6s ease;
+  }
+  #archived-panel.show{display:flex;opacity:1;}
+  .archived-text{
+    color:var(--green);
+    font-size:15px;
+    line-height:1.9;
+    max-width:480px;
+    letter-spacing:.5px;
+    margin:0;
+  }
+  #archived-restart{
+    margin-top:24px;
+  }
+
+  /* ---- Tablet portrait ---- */
+  @media (max-width:900px){
+    #screen{max-width:100%;padding:32px 22px 64px;}
+    header.term-header{font-size:19px;}
+    .line{font-size:17px;}
+    .line.diary.big{font-size:21px;}
+    .line.entity.big{font-size:19px;}
+    #lockdown h1{font-size:44px;letter-spacing:6px;}
+    .finale-greeting{font-size:38px;}
+  }
+
+  /* ---- Phone portrait ---- */
+  @media (max-width:600px){
+    #screen{padding:20px 14px 56px;}
+    header.term-header{
+      font-size:14px;
+      flex-direction:column;
+      align-items:flex-start;
+      gap:6px;
+      letter-spacing:0;
+    }
+    header.term-header .header-right{
+      flex-direction:row;
+      align-items:center;
+      gap:10px;
+      width:100%;
+    }
+    header.term-header .page-indicator{font-size:10px;}
+
+    .line{font-size:16px;line-height:1.8;}
+    .line.date{font-size:20px;}
+    .line.diary.big{font-size:19px;}
+    .line.entity.big{font-size:18px;}
+    .line.meta{font-size:12px;}
+    .line.corrupt{font-size:12px;word-break:break-all;}
+
+    #log.readable{min-height:52vh;}
+    .read-prompt{font-size:13px;margin-top:18px;}
+    .appendix-hook{min-height:120px;}
+
+    #controls{gap:10px;margin-top:24px;}
+    button{
+      font-size:14px;
+      padding:12px 16px;
+      width:100%;
+      letter-spacing:0;
+    }
+
+    .login-box{padding:26px 18px;}
+    .login-title{font-size:28px;letter-spacing:2px;}
+    .login-fandom{font-size:11px;}
+    .login-warning{font-size:11px;}
+    #login-input{font-size:16px;}
+    #login-reject{font-size:24px;}
+
+    .waveform-bars{max-width:100%;height:52px;gap:2px;}
+    .waveform-bars .bar{width:4px;}
+
+    #footnote-box{padding:18px 16px;}
+    #footnote-box .fn-text{font-size:13px;}
+
+    #lockdown{padding:26px 18px;justify-content:flex-start;padding-top:12vh;}
+    #lockdown h1{font-size:30px;letter-spacing:3px;}
+    #lockdown p{font-size:13px;}
+    .archived-text{font-size:14px;}
+    #archived-panel{margin-top:26px;}
+    #archived-restart{width:auto;}
+
+    .finale-greeting{font-size:28px;letter-spacing:1px;}
+    .finale-word{font-size:12px;}
+  }
+
+  /* ---- Small phones ---- */
+  @media (max-width:380px){
+    .login-title{font-size:24px;}
+    #lockdown h1{font-size:25px;letter-spacing:2px;}
+    .finale-greeting{font-size:24px;}
+    .line{font-size:15px;}
+  }
+
+  /* ---- Landscape phones: keep lockdown scrollable ---- */
+  @media (max-height:520px){
+    #lockdown{justify-content:flex-start;padding-top:24px;}
+    #lockdown h1{font-size:28px;margin-bottom:12px;}
+    #archived-panel{margin-top:20px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .line.diary.flick,
+    #lockdown h1,
+    .read-prompt,
+    header.term-header .blink{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="scanlines"></div>
+<div class="vignette"></div>
+
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-eyebrow">AA-FOUNDATION // ACE-ATTORNEY DATABASE</div>
+    <div class="login-title">身分驗證</div>
+    <div class="login-fandom">
+      <div>本作品為《逆轉裁判》非官方同人創作</div>
+      <div>靈感來自SCP-2316</div>
+      <div>CP：成御（成步堂龍一 × 御劍怜侍）</div>
+    </div>
+    <div class="login-warning">⚠ 內容警告：本作品包含閃爍特效、突發音效與畫面驚嚇、以及血腥暴力描述。如對上述內容較為敏感，請斟酌遊玩。</div>
+    <div id="login-form">
+      <label class="login-label" for="login-input">請輸入您的姓名以繼續存取</label>
+      <input type="text" id="login-input" autocomplete="off" placeholder="輸入姓名...">
+      <button id="login-submit">登入</button>
+    </div>
+    <div id="login-reject"></div>
+  </div>
+</div>
+
+<div id="screen">
+  <header class="term-header">
+    <span>AA-FOUNDATION // ACE-ATTORNEY DATABASE</span>
+    <span class="header-right">
+      <span class="blink">● 連線中</span>
+      <span class="page-indicator" id="page-indicator">案卷頁次 00</span>
+    </span>
+  </header>
+
+  <div id="log"></div>
+
+  <div id="controls"></div>
+</div>
+
+<div id="footnote-overlay">
+  <div id="footnote-box">
+    <div class="fn-label" id="fn-label"></div>
+    <div class="fn-text" id="fn-text"></div>
+    <button class="fn-close" id="fn-close">關閉</button>
+  </div>
+</div>
+
+<div id="lockdown">
+  <div class="lockdown-block">
+    <h1>[ 終端已鎖定 ]</h1>
+    <p id="lockdown-body"></p>
+  </div>
+  <div id="archived-panel">
+    <p class="archived-text" id="archived-text"></p>
+    <button id="archived-restart">重新啟動終端</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const logEl = document.getElementById('log');
+  const controlsEl = document.getElementById('controls');
+  const lockdownEl = document.getElementById('lockdown');
+  const lockdownBody = document.getElementById('lockdown-body');
+  const archivedPanel = document.getElementById('archived-panel');
+  const archivedText = document.getElementById('archived-text');
+  const archivedRestartBtn = document.getElementById('archived-restart');
+  const pageIndicatorEl = document.getElementById('page-indicator');
+  const fnOverlay = document.getElementById('footnote-overlay');
+  const fnLabelEl = document.getElementById('fn-label');
+  const fnTextEl = document.getElementById('fn-text');
+  const fnCloseBtn = document.getElementById('fn-close');
+  const loginScreen = document.getElementById('login-screen');
+  const loginForm = document.getElementById('login-form');
+  const loginReject = document.getElementById('login-reject');
+  const loginInput = document.getElementById('login-input');
+  const loginSubmit = document.getElementById('login-submit');
+
+  let playerName = '訪客';
+  let pageIndex = 0;
+  function updatePageIndicator(){
+    pageIndicatorEl.textContent = '案卷頁次 ' + String(pageIndex).padStart(2,'0');
+  }
+
+  function shake(){
+    document.body.classList.remove('screen-shake');
+    void document.body.offsetWidth;
+    document.body.classList.add('screen-shake');
+  }
+  function flicker(){
+    document.body.classList.remove('flicker');
+    void document.body.offsetWidth;
+    document.body.classList.add('flicker');
+  }
+
+  function beep(freq, dur, type, vol){
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || 'square';
+      osc.frequency.value = freq;
+      gain.gain.value = vol || 0.05;
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start();
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      osc.stop(ctx.currentTime + dur);
+    }catch(e){}
+  }
+
+  // ---- FOOTNOTES ----
+  const FOOTNOTES = {
+    '1':'AA-0706經常以一名刺蝟頭日裔男性的形象出現。通常身著寶藍色西裝、配戴紅色領帶與律師徽章。',
+    '2':'只有我，而且你認識我，不是嗎？',
+    '3':'他們在說謊，我愛他，他也愛我，因此我存在，這最自然不過了不是嗎？',
+    '4':'你認識████的愛人成步堂龍一不是嗎？',
+    '5':'他們不會給你看的，但我會。',
+    '6':'你不認識成步堂龍一'
+  };
+  let footnote5Triggered = false;
+
+  function closeFootnoteOverlay(){
+    fnOverlay.classList.remove('active');
+  }
+  function openFootnote(n){
+    beep(700, 0.05, 'sine', 0.02);
+    fnLabelEl.textContent = '註 ' + n;
+    fnTextEl.textContent = FOOTNOTES[n] || '';
+    fnOverlay.classList.add('active');
+    if(n === '5' && !footnote5Triggered){
+      footnote5Triggered = true;
+      setTimeout(()=>{
+        closeFootnoteOverlay();
+        staticGlitch(900, sceneInterview);
+      }, 2000);
+    }
+  }
+  fnCloseBtn.onclick = closeFootnoteOverlay;
+
+  // ---- TYPEWRITER + INLINE FOOTNOTE MARKERS  [[n]] ----
+  function parseUnits(text){
+    const units = [];
+    const re = /\[\[(\d+)\]\]|\{\{([^}]*)\}\}/g;
+    let last = 0, m;
+    while((m = re.exec(text)) !== null){
+      for(let k=last; k<m.index; k++) units.push({t:'c', v:text[k]});
+      if(m[1] !== undefined){
+        units.push({t:'fn', v:m[1]});
+      } else {
+        units.push({t:'blue', v:m[2]});
+      }
+      last = re.lastIndex;
+    }
+    for(let k=last; k<text.length; k++) units.push({t:'c', v:text[k]});
+    return units;
+  }
+
+  function renderUnit(p, u){
+    if(u.t === 'fn'){
+      const sup = document.createElement('sup');
+      sup.className = 'footnote';
+      sup.textContent = u.v;
+      sup.tabIndex = 0;
+      sup.setAttribute('role','button');
+      sup.onclick = function(){ openFootnote(u.v); };
+      sup.onkeydown = function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openFootnote(u.v); } };
+      p.appendChild(sup);
+    } else if(u.t === 'blue'){
+      const span = document.createElement('span');
+      span.style.color = '#4da6ff';
+      span.textContent = u.v;
+      p.appendChild(span);
+    } else {
+      p.appendChild(document.createTextNode(u.v));
+    }
+  }
+
+  function addLine(text, cls, cb, instant){
+    const p = document.createElement('p');
+    p.className = 'line ' + (cls||'');
+    logEl.appendChild(p);
+    p.classList.add('show');
+    const units = parseUnits(text);
+    if(instant){
+      units.forEach(u=>renderUnit(p, u));
+      window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+      if(cb) cb();
+      return p;
+    }
+    const speed = cls && cls.indexOf('meta') !== -1 ? 8 : 22;
+    let idx = 0;
+    function step(){
+      if(idx >= units.length){
+        window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+        if(cb) cb();
+        return;
+      }
+      renderUnit(p, units[idx]);
+      idx++;
+      setTimeout(step, speed);
+    }
+    step();
+    return p;
+  }
+
+  function clearControls(){ controlsEl.innerHTML=''; }
+  function addButton(label, onClick, danger){
+    const b = document.createElement('button');
+    b.textContent = label;
+    if(danger) b.className='danger-btn';
+    b.onclick = onClick;
+    controlsEl.appendChild(b);
+    return b;
+  }
+
+  function nextButton(cb, label){
+    clearControls();
+    addButton(label || '▶ 繼續', ()=>{ clearControls(); cb(); });
+  }
+
+  function playLines(lines, done){
+    let i = 0;
+    let typing = false;
+
+    const prompt = document.createElement('div');
+    prompt.className = 'read-prompt';
+    prompt.textContent = '▼ 點擊繼續閱讀';
+
+    function cleanup(){
+      prompt.remove();
+      logEl.onclick = null;
+      logEl.classList.remove('readable');
+    }
+
+    function advance(){
+      if(typing) return;
+      if(i >= lines.length){
+        cleanup();
+        if(done) done();
+        return;
+      }
+      const spec = lines[i];
+      i++;
+      const text = spec[0];
+      const cls = spec[1] || 'diary';
+      const opts = spec[2] || {};
+      typing = true;
+      prompt.style.visibility = 'hidden';
+      if(opts.before) opts.before();
+      addLine(text, cls, ()=>{
+        if(opts.after) opts.after();
+        typing = false;
+        logEl.appendChild(prompt);
+        prompt.style.visibility = 'visible';
+        prompt.textContent = (i >= lines.length) ? '▼ 點擊結束本篇' : '▼ 點擊繼續閱讀';
+        window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+      });
+    }
+
+    logEl.classList.add('readable');
+    logEl.onclick = advance;
+    advance();
+  }
+
+  // ---- PAGE SYSTEM ----
+  function newPage(cb){
+    clearControls();
+    logEl.style.transition = 'opacity .22s ease';
+    logEl.style.opacity = '0';
+    setTimeout(()=>{
+      logEl.innerHTML = '';
+      logEl.onclick = null;
+      logEl.classList.remove('readable');
+      pageIndex += 1;
+      updatePageIndicator();
+      window.scrollTo(0,0);
+      logEl.style.opacity = '1';
+      if(cb) cb();
+    }, 220);
+  }
+
+  // ---- COMPUTER-MALFUNCTION STATIC (page-jump transition) ----
+  function staticGlitch(duration, cb){
+    const overlay = document.createElement('div');
+    overlay.style.position='fixed';
+    overlay.style.inset='0';
+    overlay.style.zIndex='200';
+    overlay.style.background='#000';
+    document.body.appendChild(overlay);
+    const canvas = document.createElement('canvas');
+    const w = 480, h = 270;
+    canvas.width = w; canvas.height = h;
+    canvas.style.position='absolute';
+    canvas.style.top='0';
+    canvas.style.left='0';
+    canvas.style.width='100%';
+    canvas.style.height='100%';
+    canvas.style.imageRendering='pixelated';
+    overlay.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    const imgData = ctx.createImageData(w, h);
+    const buf32 = new Uint32Array(imgData.data.buffer);
+    const len = buf32.length;
+    function drawFrame(){
+      for(let i=0;i<len;i++){
+        const r = 90 + ((Math.random()*120)|0);
+        const g = 85 + ((Math.random()*110)|0);
+        const b = 70 + ((Math.random()*100)|0);
+        buf32[i] = (255<<24) | (b<<16) | (g<<8) | r;
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+    drawFrame();
+    const drawIv = setInterval(drawFrame, 55);
+    beep(60, 0.5, 'sawtooth', 0.05);
+    shake();
+    const shakeIv = setInterval(shake, 180);
+    setTimeout(()=>{
+      clearInterval(shakeIv);
+      clearInterval(drawIv);
+      overlay.remove();
+      if(cb) cb();
+    }, duration);
+  }
+
+  // ---- MIC WAVEFORM: real mic input when available, simulated fallback otherwise ----
+  function buildWaveform(){
+    const wrap = document.createElement('div');
+    wrap.className = 'waveform-wrap';
+    const label = document.createElement('div');
+    label.className = 'waveform-label';
+    label.innerHTML = '<span class="dot"></span>偵測聲音中…';
+    const barsWrap = document.createElement('div');
+    barsWrap.className = 'waveform-bars';
+    const bars = [];
+    for(let i=0;i<26;i++){
+      const b = document.createElement('div');
+      b.className = 'bar';
+      barsWrap.appendChild(b);
+      bars.push(b);
+    }
+    wrap.appendChild(label);
+    wrap.appendChild(barsWrap);
+    controlsEl.appendChild(wrap);
+    return {wrap, bars};
+  }
+
+  function animateSimulated(bars, duration, onDone){
+    const start = performance.now();
+    function frame(now){
+      const t = Math.min(1, (now-start)/duration);
+      const env = Math.sin(Math.PI*t);
+      bars.forEach(b=>{
+        const noise = 0.25 + Math.random()*0.75;
+        const h = 5 + env*noise*50;
+        b.style.height = h.toFixed(1)+'px';
+      });
+      if(t<1) requestAnimationFrame(frame);
+      else onDone();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function micListen(cb){
+    clearControls();
+    beep(520, 0.1, 'sine', 0.03);
+    const {wrap, bars} = buildWaveform();
+    const DURATION = 2200;
+    let finished = false;
+    function finish(){
+      if(finished) return;
+      finished = true;
+      wrap.remove();
+      cb();
+    }
+    try{
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+        throw new Error('unsupported');
+      }
+      navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 64;
+        analyser.smoothingTimeConstant = 0.6;
+        source.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        const start = performance.now();
+        function frame(now){
+          analyser.getByteFrequencyData(data);
+          for(let i=0;i<bars.length;i++){
+            const v = data[i % data.length];
+            const h = 5 + (v/255)*52;
+            bars[i].style.height = h.toFixed(1)+'px';
+          }
+          if(now-start < DURATION && !finished){
+            requestAnimationFrame(frame);
+          } else {
+            stream.getTracks().forEach(function(t){ t.stop(); });
+            ctx.close();
+            finish();
+          }
+        }
+        requestAnimationFrame(frame);
+      }).catch(function(){
+        animateSimulated(bars, DURATION, finish);
+      });
+    }catch(e){
+      animateSimulated(bars, DURATION, finish);
+    }
+  }
+
+  // ---- STORY SEQUENCE ----
+
+  function sceneBoot(){
+    newPage(()=>{
+      addLine('[終端啟動中...]', 'meta system', ()=>{
+        setTimeout(()=>{
+          addLine('存取層級：三級研究員　檔案編號：AA-0706', 'meta', ()=>{
+            setTimeout(()=>{
+              addLine('警告：以下檔案含有已知認知危害之文字紀錄。你不認識成步堂龍一。因此，所有訪問本檔案人員之認知抵抗值（CRV）皆須達到安全門檻。若未通過CRV檢測，請保持冷靜並留在原地，您所屬站點的醫護人員將盡速前往協助。', 'meta system fail', ()=>{
+                nextButton(sceneMic1, '▶ 我了解風險，繼續存取');
+              });
+            },300);
+          });
+        },300);
+      });
+    });
+  }
+
+  function micRecite(cb){
+    addLine('請對著麥克風緩慢且清晰地複述以下短句：', 'meta', ()=>{
+      addLine('我不認識成步堂龍一。', 'system', ()=>{
+        clearControls();
+        addButton('🎙 按下開始複述：「我不認識成步堂龍一。」', ()=>{
+          micListen(cb);
+        });
+      });
+    });
+  }
+
+  function sceneMic1(){
+    newPage(()=>{
+      micRecite(()=>{
+        addLine('☑ 已執行音調變率調整程序。', 'meta system', ()=>{
+          nextButton(sceneContainment);
+        });
+      });
+    });
+  }
+
+  function sceneContainment(){
+    newPage(()=>{
+      addLine('特殊收容措施：基金會人員在未接受一級人員批准的情況下皆不得與AA-0706實體進行直接接觸。對AA-0706之觀測僅可透過搭載影像與音訊紀錄設備之遠端模擬探測儀進行。唯有經充分評估、確認可承受認知危害暴露之人員，方得瀏覽AA-0706相關影像與音訊紀錄。', 'narr', ()=>{
+        addLine('已對目標對象 B-0302 原居所周邊進行隔離封鎖，且須由未曾接觸過、亦不具AA-0706相關知識之人員進行定期巡查。你不認識成步堂龍一。試圖繞過封鎖範圍之人員應予逮捕，並移送至Site-██進行全面認知影響掃描。進入B-0302臥室半徑5公尺範圍內之人員，皆應被視為已損失。', 'narr', ()=>{
+          nextButton(sceneMic2);
+        });
+      });
+    });
+  }
+
+  function sceneMic2(){
+    newPage(()=>{
+      micRecite(()=>{
+        addLine('☑ 已執行音調變率調整程序。', 'meta system', ()=>{
+          nextButton(sceneDescription);
+        });
+      });
+    });
+  }
+
+  function sceneDescription(instant){
+    newPage(()=>{
+      addLine('項目描述：經釐清，AA-0706為一種以人類幸福感為食之不明生物[[1]]，藉由夢境接觸目標，並██████。', 'narr', ()=>{
+        addLine('現有理論指出，AA-0706或非傳統意義上的個體，而是由某種意識所構成之異常，可任意變換樣貌以進行接觸。AA-0706迄今僅記錄一例出沒案例，其本身聲稱為獨立個體，具唯一性[[2]]，且你不認識成步堂龍一。', 'narr', ()=>{
+          addLine('AA-0706具有強烈的認知危害效應，凡曾閱覽本紀錄、或於夢境中與AA-0706接觸之人員，皆會開始相信自己認識AA-0706所扮演之人物，並通常將其辨識為██████。', 'narr', ()=>{
+            addLine('對AA-0706實體給予肯定回應或建立情感連結，將使認知危害強度持續增強[[3]]，令受影響者逐漸相信自己與AA-0706之間存在真實的情感關係，並促使其主動於夢境中尋找AA-0706。你不認識成步堂龍一。因此類原因而「認識」AA-0706之人員，目前僅有一名目標對象 B-0302。AA-0706對其餘人類皆持友好、無害之態度，唯獨對B-0302展現出強烈的針對性與佔有慾，目前尚未發現其他目標對象[[4]]。', 'narr', ()=>{
+              addLine('附錄AA-0706.1：訪談紀錄　[資料已刪除][[5]]', 'meta', ()=>{
+                nextButton(sceneFinalMic, '▶ 進入終端驗證程序');
+              }, instant);
+            }, instant);
+          }, instant);
+        }, instant);
+      }, instant);
+    });
+  }
+
+
+  function sceneInterview(){
+    newPage(()=>{
+      addLine('AA-0706.1：訪談紀錄', 'date', ()=>{
+        addLine('錯誤：無法識別用戶。請登入以檢視檔[\\\\[Error0[[<', 'corrupt', ()=>{
+          addLine('[✘✘✘] 驗證完[e\\\\\\i.-a\\\\\\。用戶的Ccccrl\\\\\\處於可接受讓我向你展示我是誰.', 'corrupt', ()=>{
+            addLine('[紀錄開始]', 'meta', ()=>{
+              addLine('綾里博士：先來彼此認識一下吧，很高興認識你，你可以稱呼我為博士。', 'narr', ()=>{
+                addLine('AA-0706：你好博士，我是成步堂龍一。', 'entity', ()=>{
+                  addLine('綾里博士：可以介紹一下你自己嗎？有關你的…習性?[[6]]', 'narr', ()=>{
+                    addLine('AA-0706：就和你們了解得差不多。我以你們的幸福感為食，或許會造成一些無傷大雅的認知落差，就這樣而已。老實說，我今天是來談判的。', 'entity', ()=>{
+                      addLine('綾里博士：談判？', 'narr', ()=>{
+                        addLine('AA-0706：是的，我已經強調過許多次了，我不會危害到任何人，所以請你們不要再來打擾我了。', 'entity', ()=>{
+                          addLine('綾里博士：不會危害到任何人?那麼███呢?', 'narr', ()=>{
+                            addLine('AA-0706：愛情在你們眼裡是危害嗎?他是我的戀人，你怎麼可以這麼說?', 'entity', ()=>{
+                              addLine('綾里博士：他是真的愛你嗎?還是因為認知危害才愛你的?如果你無法了解這一點——', 'narr', ()=>{
+                                addLine('AA-0706：他!愛!我!博士，我尊重人類，但如果你們執意要分開我們，那我也沒必要客氣了!', 'entity', ()=>{
+                                  addLine('綾里博士：……成步堂，███也是人類，我想我認知的愛，與他所認知的是相似的。', 'narr', ()=>{
+                                    addLine('AA-0706：……', 'entity', ()=>{
+                                      addLine('[紀錄結束]', 'meta', ()=>{
+                                        clearControls();
+                                        addButton('▶ 返回原始檔案', ()=>{
+                                          clearControls();
+                                          sceneDescription(true);
+                                        });
+                                      });
+                                    });
+                                  });
+                                });
+                              });
+                            });
+                          });
+                        });
+                      });
+                    });
+                  });
+                });
+              });
+            });
+          });
+        });
+      });
+    });
+  }
+
+  function sceneFinalMic(){
+    newPage(()=>{
+      addLine('記錄結束。基於本檔案暴露風險，系統將對閱覽者本人執行標準認知抵抗力驗證。', 'meta system', ()=>{
+        addLine('請對著麥克風緩慢且清晰地複述以下短句：', 'meta', ()=>{
+          addLine('你認識成步堂龍一', 'whisper glitching', ()=>{
+            addLine('我不認識成步堂龍一。', 'system', ()=>{
+              clearControls();
+              addButton('🎙 按下開始複述：「我不認識成步堂龍一。」', ()=>{
+                micListen(proceedToCorruption);
+              });
+            });
+          });
+        });
+      });
+    });
+  }
+
+  function proceedToCorruption(){
+    flicker(); shake();
+    beep(140, 0.4, 'sawtooth', 0.04);
+    addLine('☐ 執行音調變率調整程序。', 'meta system pending', ()=>{
+      addLine('☑ 程序完成，結果如以下所示。', 'meta system', ()=>{
+        addLine('[✘] 驗證未完成，用戶的CRV非處於安全範圍。用戶的CRV已受活性認知危害影響，請待在原處，您所屬站點的 [\'\'///afe07/03\\02/06很快會前往協助。', 'system fail corrupt', ()=>{
+          setTimeout(()=>{
+            triggerScare(showAppendixHook);
+          }, 300);
+        });
+      });
+    });
+  }
+
+  function triggerScare(cb){
+    beep(80, 0.6, 'square', 0.06);
+    shake();
+    setTimeout(()=>{
+      if(cb) cb();
+    }, 750);
+  }
+
+  function showAppendixHook(){
+    addLine('附錄AA-0706.2:條目無效　{{下面下面下面下面}}', 'meta', ()=>{
+      clearControls();
+      const hook = document.createElement('div');
+      hook.className = 'appendix-hook';
+      hook.onclick = ()=>{
+        hook.onclick = null;
+        hook.style.cursor = 'default';
+        staticGlitch(900, sceneEpilogueDiaries);
+      };
+      logEl.appendChild(hook);
+      addButton('關閉檔案', ()=>{
+        hook.onclick = null;
+        clearControls();
+        lockdown();
+      }, true);
+    });
+  }
+
+  function lockdown(){
+    lockdownBody.textContent = '本終端偵測到使用者出現與 AA-0706 相符之認知污染徵狀。依據標準協定，本次連線階段已終止並上鎖，現場人員已被派遣。';
+    lockdownEl.classList.add('active');
+    document.body.style.overflow='hidden';
+    archivedText.textContent = '';
+    archivedPanel.classList.remove('show');
+    setTimeout(()=>{
+      archivedText.textContent = '檔案已緊急封存。依據基金會標準協定，本檔案因涉及活性認知危害，已即刻進行封存處置，所有相關存取權限均已撤銷。';
+      archivedPanel.classList.add('show');
+    }, 1200);
+  }
+
+  archivedRestartBtn.onclick = function(){
+    location.reload();
+  };
+
+  function sceneEpilogueDiaries(){
+    newPage(()=>{
+      addLine('AA-0706.2：B-0302所留下的日記紀錄', 'date', ()=>{
+        addLine('以下為目標對象 B-0302所留下的日記紀錄，由基金會於臥室內尋獲。', 'narr', ()=>{
+          nextButton(sceneDiary1, '▶ 讀取日記紀錄');
+        });
+      });
+    });
+  }
+
+  function sceneDiary1(){
+    newPage(()=>{
+      addLine('5月20日', 'date', ()=>{
+        playLines([
+          ['我不認識那個在夢裡自稱是我兒時玩伴的男孩。', 'diary'],
+          ['我並沒有書寫日記的習慣，但我還是決定將我的夢記錄下來。', 'diary'],
+          ['昨晚，我夢見一位約國小生年紀的男孩一邊叫我的名字，一邊走向我。', 'diary'],
+          ['他自稱是成步堂龍一，是我國小時的好朋友，但我根本不認識他。', 'diary'],
+          ['為了證明，他從口袋裡掏出一個東西遞到我面前。', 'diary'],
+          ['是一個將軍超人的鑰匙圈，他說那是我們友情的象徵。', 'diary'],
+          ['「可是……我國小時，根本還沒有播出將軍超人。」我告訴他。', 'diary'],
+          ['我感受到夢境的空氣瞬間凝固了，一種難以言喻的恐懼自心中升起。', 'diary'],
+          ['他、不，是牠臉上那種人類的、溫暖的笑容瞬間消失，取而代之的是一種毫無生氣的空白。牠盯著自己手裡的鑰匙圈，用一種令人毛骨悚然的機械語氣喃喃自語：', 'diary', {before:flicker}],
+          ['「……啊啊，好可惜，弄錯了啊。」', 'diary red big'],
+          ['夢境就此結束，這是我第一次夢見電梯以外的事物。', 'diary'],
+          ['這個夢...讓我感到不安。', 'diary']
+        ], ()=>{
+          nextButton(sceneDiary2);
+        });
+      });
+    });
+  }
+
+  function sceneDiary2(){
+    newPage(()=>{
+      addLine('5月29日', 'date', ()=>{
+        playLines([
+          ['我應該不認識那個男人才對。', 'diary'],
+          ['今天夢見了一個穿著粉色毛衣的大學生，他自稱是成步堂龍一。', 'diary'],
+          ['好像有聽過這個名字，但我卻想不起來是什麼時候認識他的。', 'diary'],
+          ['看見我的反應，那個人變得更加雀躍，甚至試圖拉近與我的距離。', 'diary'],
+          ['成步堂問候了我幾句，他說:', 'diary'],
+          ['「自從你轉學之後，好久不見了啊。」', 'diary'],
+          ['我含糊地回應，卻感覺到一陣心悸。', 'diary'],
+          ['「畢竟你父親死了嘛。」 牠笑著:「不是嗎？你父親死了才轉學的。」', 'diary red big'],
+          ['DL-6號事件。電梯。血。', 'diary red bold', {before:shake}],
+          ['我一下子清醒了。', 'diary'],
+          ['所有的恐懼瞬間爆發。我崩潰地對著牠大吼：「你到底是什麼東西？！」', 'diary'],
+          ['看到我的反映，牠再次露出了那種無法理解的困惑神情。', 'diary'],
+          ['「又失敗了。明明看過很多次了，沒有錯才對啊。」', 'diary red big'],
+          ['我不認識那個男人。', 'diary'],
+          ['我不認識成步堂龍一。', 'diary'],
+          ['我不認識成步堂龍一。', 'diary red bold']
+        ], ()=>{
+          nextButton(sceneDiary3);
+        });
+      });
+    });
+  }
+
+  function sceneDiary3(){
+    newPage(()=>{
+      addLine('6月17日', 'date', ()=>{
+        playLines([
+          ['我不認識成步堂龍一。', 'diary bold italic'],
+          ['最近我不敢睡覺了。但過度的疲憊最終還是把我拖進了夢境。', 'diary'],
+          ['昨晚的夢是一個漆黑密閉的電梯，莫名地讓我鬆了一口氣。', 'diary'],
+          ['然而，牠又出現了，牠在叫著我的名字，我忍不住發抖，將自己塞進電梯的角落。', 'diary'],
+          ['「終於找到你了。」', 'diary big'],
+          ['牠來了。', 'diary'],
+          ['對不起，我的肚子好餓。', 'diary big'],
+          ['你為什麼不幸福?牠問。', 'diary big'],
+          ['牠緩緩舉起右手，手裡提著一個警衛的腦袋。', 'diary', {before:()=>triggerScare(null)}],
+          ['「我幫你處理掉殺了你父親的兇手喔。」', 'diary red big'],
+          ['牠他媽的在做些什麼?', 'diary bold'],
+          ['接著，牠舉起左手，那裡同樣掛著另一個腦袋。', 'diary'],
+          ['「那個嚴厲的養父，我也一起處理了。」', 'diary red big'],
+          ['牠渾身沾滿血跡，丟下手中的...走向我。', 'diary'],
+          ['牠輕輕捧起我的臉，溫柔地問：', 'diary'],
+          ['「你現在幸福嗎？」', 'diary red big flick'],
+          ['我發出了慘叫。', 'diary'],
+          ['恐懼、噁心與絕望，我已經無法思考了。', 'diary'],
+          ['牠嘴角的笑容僵住了。', 'diary'],
+          ['「什麼啊。又錯了嗎？」', 'diary red big'],
+          ['我...我不認識成步堂龍一。', 'diary'],
+          ['我不認識成步堂龍一。', 'diary bold'],
+          ['我不認識成步堂龍一。', 'diary bold italic'],
+          ['我不認識成步堂龍一。', 'diary red bold italic']
+        ], ()=>{
+          nextButton(sceneDiary4);
+        });
+      });
+    });
+  }
+
+  function sceneDiary4(){
+    newPage(()=>{
+      addLine('7月3日', 'date', ()=>{
+        playLines([
+          ['我認識成步堂龍一。', 'diary red bold'],
+          ['為什麼我以前會那麼排斥他呢？他明明是我的龍一啊。', 'diary'],
+          ['昨晚，我和龍一一起躺在柔軟的床上，聊著彼此的生活和最近的趣事。', 'diary'],
+          ['「你現在幸福嗎？」', 'diary big'],
+          ['有龍一在，所有的痛苦、哀傷都不見了。', 'diary'],
+          ['我的心裡只剩下無盡的平靜與溫暖。', 'diary bold'],
+          ['「如果有孩子，會更幸福吧？」', 'diary red big'],
+          ['他突然說。', 'diary'],
+          ['兩個男人是不可能有孩子的，他是想收養孩子嗎?', 'diary'],
+          ['「我們來繁殖吧。」', 'diary red big'],
+          ['孩子。', 'diary'],
+          ['我要和龍一生孩子。', 'diary'],
+          ['我感到無比的幸福。', 'diary red bold'],
+          ['「只有這裡幸福是不夠的。」', 'diary red big'],
+          ['「放心吧御劍……我快到那裡了喔。」', 'diary red big bold'],
+          ['寫完這篇日記，我該去睡覺了。', 'diary'],
+          ['龍一說他今天會從夢裡出來接我。', 'diary'],
+          ['我很高興。我很幸福。', 'diary red bold'],
+          ['我愛成步堂龍一。', 'diary red bold']
+        ], ()=>{
+          nextButton(sceneFinale, '▶ 結束');
+        });
+      });
+    });
+  }
+
+  function sceneFinale(){
+    clearControls();
+    staticGlitch(700, showFinaleGreeting);
+  }
+
+  function showFinaleGreeting(){
+    const overlay = document.createElement('div');
+    overlay.id = 'finale-overlay';
+    document.body.appendChild(overlay);
+
+    const greet = document.createElement('div');
+    greet.className = 'finale-greeting';
+    greet.textContent = '你好，' + playerName;
+    overlay.appendChild(greet);
+
+    setTimeout(()=>{
+      greet.remove();
+      beep(300, 0.2, 'sine', 0.03);
+      spawnSwarm(overlay, ()=>{
+        staticGlitch(700, ()=>{
+          overlay.remove();
+          lockdown();
+        });
+      });
+    }, 3000);
+  }
+
+  function spawnSwarm(container, cb){
+    let count = 0;
+    const maxCount = 200;
+    const iv = setInterval(()=>{
+      for(let k=0;k<4;k++){
+        const el = document.createElement('div');
+        el.className = 'finale-word';
+        el.textContent = '你認識成步堂龍一';
+        el.style.top = (Math.random()*94)+'%';
+        el.style.left = (Math.random()*88)+'%';
+        el.style.fontSize = (13+Math.random()*17)+'px';
+        el.style.transform = 'rotate('+(Math.random()*26-13)+'deg)';
+        container.appendChild(el);
+        count++;
+      }
+      if(count>=maxCount){
+        clearInterval(iv);
+        setTimeout(cb, 500);
+      }
+    }, 55);
+  }
+
+  const NARUHODOU_NAMES = ['成步堂','成步堂龍一','龍一'];
+  const MITSURUGI_NAMES = ['御劍','御劍怜侍','怜侍'];
+
+  function rejectLogin(msg){
+    loginForm.classList.add('hide');
+    loginReject.textContent = msg;
+    loginReject.classList.add('show');
+    flicker();
+    beep(150, 0.3, 'sawtooth', 0.04);
+    setTimeout(()=>{
+      loginReject.classList.remove('show');
+      loginForm.classList.remove('hide');
+      loginInput.value = '';
+      loginInput.focus();
+    }, 1800);
+  }
+
+  function doLogin(){
+    const val = loginInput.value.trim();
+    if(NARUHODOU_NAMES.indexOf(val) !== -1){
+      rejectLogin('你不是我');
+      return;
+    }
+    if(MITSURUGI_NAMES.indexOf(val) !== -1){
+      rejectLogin('你不是我的████');
+      return;
+    }
+    playerName = val || '訪客';
+    loginScreen.remove();
+    sceneBoot();
+  }
+  loginSubmit.onclick = doLogin;
+  loginInput.onkeydown = function(e){
+    if(e.key === 'Enter'){ doLogin(); }
+  };
+  loginInput.focus();
+})();
+</script>
+</body>
+</html>
