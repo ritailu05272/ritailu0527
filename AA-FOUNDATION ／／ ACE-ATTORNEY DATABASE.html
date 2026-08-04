@@ -275,68 +275,190 @@
     display:flex;
     align-items:center;
     justify-content:center;
-    padding:24px;
+    padding:24px 20px;
     overflow-y:auto;
     -webkit-overflow-scrolling:touch;
   }
   .login-box{
     width:100%;
-    max-width:420px;
+    max-width:470px;
     border:1px solid var(--green-dim);
-    padding:36px 28px;
-    text-align:center;
+    background:rgba(4,8,5,.92);
+    box-shadow:0 0 40px rgba(57,255,106,.06), inset 0 0 60px rgba(0,0,0,.7);
+    margin:auto;
   }
-  .login-eyebrow{
-    font-size:12px;
-    color:var(--grey);
+  .login-titlebar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    background:var(--green-dim);
+    color:#04160a;
+    font-size:11px;
+    font-weight:bold;
     letter-spacing:1px;
-    margin-bottom:20px;
+    padding:6px 10px;
   }
-  .login-title{
+  .login-titlebar .lt-dot{
+    display:inline-block;
+    width:7px;height:7px;
+    border-radius:50%;
+    background:#04160a;
+    margin-right:7px;
+    animation:blink 1.4s steps(1) infinite;
+  }
+  .login-body{
+    padding:22px 22px 20px;
+  }
+
+  .login-crest{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding-bottom:16px;
+    border-bottom:1px solid var(--green-dim);
+    margin-bottom:16px;
+  }
+  .crest-mark{
+    flex:0 0 auto;
+    width:46px;height:46px;
+    border:2px solid var(--green);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
     font-family:'VT323', monospace;
-    font-size:34px;
+    font-size:24px;
     color:var(--green);
-    letter-spacing:4px;
-    margin-bottom:22px;
+    letter-spacing:1px;
+  }
+  .crest-text{text-align:left;line-height:1.35;}
+  .crest-line1{
+    font-family:'VT323', monospace;
+    font-size:24px;
+    color:var(--green);
+    letter-spacing:2px;
+  }
+  .crest-line2{
+    font-size:11px;
+    color:var(--grey);
+    letter-spacing:1.5px;
+  }
+
+  .sysinfo{
+    font-size:11.5px;
+    line-height:1.5;
+    margin-bottom:16px;
+  }
+  .sysrow{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding:3px 0;
+    border-bottom:1px dotted rgba(30,107,52,.45);
+  }
+  .sysrow .sk{color:var(--grey);letter-spacing:.5px;white-space:nowrap;}
+  .sysrow .sv{color:var(--green);text-align:right;letter-spacing:.5px;}
+  .sysrow .sv-warn{color:var(--amber);}
+
+  .bootlog{
+    font-size:11px;
+    line-height:1.75;
+    color:var(--grey);
+    margin-bottom:16px;
+    min-height:66px;
+    text-align:left;
+  }
+  .bootlog div{
+    opacity:0;
+    animation:bootIn .25s ease forwards;
+  }
+  .bootlog .ok{color:var(--green);}
+  .bootlog .bad{color:var(--amber);}
+  @keyframes bootIn{to{opacity:1;}}
+
+  .notice-block{
+    border:1px solid var(--green-dim);
+    padding:12px 12px 10px;
+    margin-bottom:20px;
+    text-align:left;
+  }
+  .notice-head{
+    font-size:11px;
+    color:var(--green);
+    letter-spacing:1.5px;
+    margin-bottom:9px;
   }
   .login-fandom{
     color:#4da6ff;
-    font-size:12px;
-    line-height:1.9;
+    font-size:11.5px;
+    line-height:1.85;
     letter-spacing:.3px;
-    margin-bottom:16px;
+    padding-bottom:9px;
+    margin-bottom:9px;
+    border-bottom:1px dotted rgba(30,107,52,.45);
   }
   .login-warning{
-    border-top:1px solid var(--green-dim);
-    border-bottom:1px solid var(--green-dim);
     color:var(--amber);
-    font-size:12px;
-    line-height:1.7;
+    font-size:11.5px;
+    line-height:1.75;
     letter-spacing:.3px;
-    padding:12px 2px;
-    margin-bottom:22px;
-    text-align:left;
   }
+
   .login-label{
     display:block;
-    font-size:13px;
-    color:var(--grey);
+    font-size:12px;
+    color:var(--green);
+    letter-spacing:1px;
+    margin-bottom:9px;
+    text-align:left;
+  }
+  .input-row{
+    display:flex;
+    align-items:center;
+    border:1px solid var(--green-dim);
+    background:#000;
     margin-bottom:14px;
   }
+  .input-row:focus-within{
+    border-color:var(--green);
+    box-shadow:0 0 0 1px rgba(57,255,106,.25);
+  }
+  .prompt-caret{
+    flex:0 0 auto;
+    padding:0 4px 0 11px;
+    color:var(--green);
+    font-size:16px;
+    line-height:1;
+  }
   #login-input{
+    flex:1 1 auto;
     width:100%;
-    background:#000;
-    border:1px solid var(--green-dim);
+    background:transparent;
+    border:none;
     color:var(--green);
     font-family:'Share Tech Mono', monospace;
     font-size:16px;
-    padding:12px 10px;
+    padding:12px 11px 12px 4px;
     outline:none;
-    text-align:center;
-    margin-bottom:18px;
+    text-align:left;
+    letter-spacing:1px;
   }
-  #login-input:focus{border-color:var(--green);}
+  #login-input::placeholder{color:#3f5546;letter-spacing:.5px;}
+  #login-submit{width:100%;}
   #login-form.hide{display:none;}
+
+  .login-footer{
+    margin-top:18px;
+    padding-top:12px;
+    border-top:1px solid var(--green-dim);
+    font-size:10.5px;
+    line-height:1.7;
+    color:#5c6b60;
+    letter-spacing:.4px;
+    text-align:left;
+  }
+
   #login-reject{
     display:none;
     color:#4da6ff;
@@ -512,10 +634,16 @@
       letter-spacing:0;
     }
 
-    .login-box{padding:26px 18px;}
-    .login-title{font-size:28px;letter-spacing:2px;}
+    .login-body{padding:18px 16px 16px;}
+    .login-titlebar{font-size:9.5px;letter-spacing:.5px;padding:6px 8px;}
+    .crest-mark{width:40px;height:40px;font-size:21px;}
+    .crest-line1{font-size:21px;letter-spacing:1px;}
+    .crest-line2{font-size:9.5px;letter-spacing:1px;}
+    .sysinfo{font-size:10.5px;}
+    .bootlog{font-size:10px;min-height:60px;}
     .login-fandom{font-size:11px;}
     .login-warning{font-size:11px;}
+    .login-footer{font-size:10px;}
     #login-input{font-size:16px;}
     #login-reject{font-size:24px;}
 
@@ -538,7 +666,10 @@
 
   /* ---- Small phones ---- */
   @media (max-width:380px){
-    .login-title{font-size:24px;}
+    .crest-line1{font-size:18px;}
+    .crest-line2{font-size:8.5px;}
+    .login-crest{gap:10px;}
+    .sysrow{font-size:10px;}
     #lockdown h1{font-size:25px;letter-spacing:2px;}
     .finale-greeting{font-size:24px;}
     .line{font-size:15px;}
@@ -566,20 +697,57 @@
 
 <div id="login-screen">
   <div class="login-box">
-    <div class="login-eyebrow">AA-FOUNDATION // ACE-ATTORNEY DATABASE</div>
-    <div class="login-title">身分驗證</div>
-    <div class="login-fandom">
-      <div>本作品為《逆轉裁判》非官方同人創作</div>
-      <div>靈感來自SCP-2316</div>
-      <div>CP：成御（成步堂龍一 × 御劍怜侍）</div>
+    <div class="login-titlebar">
+      <span class="lt-left"><span class="lt-dot"></span>SECURE TERMINAL v4.11</span>
+      <span class="lt-right">AUTHENTICATION REQUIRED</span>
     </div>
-    <div class="login-warning">⚠ 內容警告：本作品包含閃爍特效、突發音效與畫面驚嚇、以及血腥暴力描述。如對上述內容較為敏感，請斟酌遊玩。</div>
-    <div id="login-form">
-      <label class="login-label" for="login-input">請輸入您的姓名以繼續存取</label>
-      <input type="text" id="login-input" autocomplete="off" placeholder="輸入姓名...">
-      <button id="login-submit">登入</button>
+
+    <div class="login-body">
+      <div class="login-crest">
+        <div class="crest-mark">AA</div>
+        <div class="crest-text">
+          <div class="crest-line1">AA-FOUNDATION</div>
+          <div class="crest-line2">ACE-ATTORNEY DATABASE</div>
+        </div>
+      </div>
+
+      <div class="sysinfo">
+        <div class="sysrow"><span class="sk">站點代號</span><span class="sv">SITE-██</span></div>
+        <div class="sysrow"><span class="sk">終端機編號</span><span class="sv" id="term-id">TRM-████</span></div>
+        <div class="sysrow"><span class="sk">連線協定</span><span class="sv">SCiPNET / AES-256</span></div>
+        <div class="sysrow"><span class="sk">存取層級</span><span class="sv">LEVEL 3 / 研究人員</span></div>
+        <div class="sysrow"><span class="sk">認知危害防護</span><span class="sv sv-warn">未啟用</span></div>
+        <div class="sysrow"><span class="sk">系統時間</span><span class="sv" id="sys-clock">--:--:--</span></div>
+      </div>
+
+      <div class="bootlog" id="bootlog"></div>
+
+      <div class="notice-block">
+        <div class="notice-head">▮ 系統公告 / NOTICE</div>
+        <div class="login-fandom">
+          <div>本作品為《逆轉裁判》非官方同人創作</div>
+          <div>靈感來自SCP-2316</div>
+          <div>CP：成御（成步堂龍一 × 御劍怜侍）</div>
+        </div>
+        <div class="login-warning">⚠ 內容警告：本作品包含閃爍特效、突發音效與畫面驚嚇、以及血腥暴力描述。如對上述內容較為敏感，請斟酌遊玩。</div>
+      </div>
+
+      <div id="login-form">
+        <label class="login-label" for="login-input">▶ 研究人員身分識別 / IDENTITY</label>
+        <div class="input-row">
+          <span class="prompt-caret">&gt;</span>
+          <input type="text" id="login-input" autocomplete="off" spellcheck="false" placeholder="輸入姓名後按下 ENTER">
+        </div>
+        <button id="login-submit">驗證身分並登入</button>
+      </div>
+
+      <div id="login-reject"></div>
+
+      <div class="login-footer">
+        未經授權之存取行為將被完整記錄並追蹤。<br>
+        本終端受基金會保密協定第 ██ 條規範。
+      </div>
     </div>
-    <div id="login-reject"></div>
   </div>
 </div>
 
@@ -1373,6 +1541,50 @@
   loginInput.onkeydown = function(e){
     if(e.key === 'Enter'){ doLogin(); }
   };
+
+  // ---- LOGIN TERMINAL DRESSING ----
+  (function initLoginTerminal(){
+    const termIdEl = document.getElementById('term-id');
+    const clockEl = document.getElementById('sys-clock');
+    const bootlogEl = document.getElementById('bootlog');
+
+    if(termIdEl){
+      let id = '';
+      for(let i=0;i<4;i++) id += Math.floor(Math.random()*10);
+      termIdEl.textContent = 'TRM-' + id;
+    }
+
+    if(clockEl){
+      const pad = n => String(n).padStart(2,'0');
+      const tick = ()=>{
+        const d = new Date();
+        clockEl.textContent = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate())
+          + '  ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    if(bootlogEl){
+      const steps = [
+        ['[  OK  ] 建立 SCiPNET 加密通道', 'ok'],
+        ['[  OK  ] 載入資料庫索引 AA-0706', 'ok'],
+        ['[  OK  ] 檢索記憶植入現象紀錄', 'ok'],
+        ['[ WARN ] 認知危害防護模組無回應', 'bad'],
+        ['[ WARN ] 本檔案含有活性認知危害內容', 'bad'],
+        ['等待身分驗證...', '']
+      ];
+      steps.forEach((s, i)=>{
+        setTimeout(()=>{
+          const line = document.createElement('div');
+          if(s[1]) line.className = s[1];
+          line.textContent = s[0];
+          bootlogEl.appendChild(line);
+        }, 260 * i);
+      });
+    }
+  })();
+
   loginInput.focus();
 })();
 </script>
