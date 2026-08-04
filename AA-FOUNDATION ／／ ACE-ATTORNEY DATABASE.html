@@ -141,6 +141,11 @@
     55%{opacity:.9;}
     70%{opacity:.15;}
   }
+  /* Slow fade used to make a reserved line materialise. Only opacity is
+     transitioned so .glitching keeps full control of transform. */
+  .line.emerge{
+    transition:opacity 3.6s ease-in;
+  }
   .line.narr{color:#d7dcd4;}
   .line.whisper{
     color:var(--red);
@@ -489,11 +494,12 @@
   }
   .finale-word{
     position:absolute;
-    color:#4da6ff;
+    color:#fff;
     font-family:'Share Tech Mono', monospace;
     white-space:nowrap;
-    opacity:.88;
+    opacity:.9;
     pointer-events:none;
+    text-shadow:0 0 6px rgba(0,0,0,.9);
   }
 
   #footnote-overlay{
@@ -586,6 +592,173 @@
     margin-top:24px;
   }
 
+  /* ---- Archive retrieval code panel ---- */
+  .code-panel{
+    margin-top:34px;
+    padding-top:20px;
+    border-top:1px dotted rgba(30,107,52,.5);
+    width:100%;
+    max-width:340px;
+  }
+  .code-label{
+    font-size:11px;
+    color:var(--green);
+    letter-spacing:1.5px;
+    margin-bottom:6px;
+  }
+  .code-hint{
+    font-size:10.5px;
+    color:#5c6b60;
+    letter-spacing:.4px;
+    margin-bottom:12px;
+  }
+  .code-row{
+    display:flex;
+    gap:8px;
+    justify-content:center;
+  }
+  #code-input{
+    flex:1 1 auto;
+    min-width:0;
+    background:#000;
+    border:1px solid var(--green-dim);
+    color:var(--green);
+    font-family:'Share Tech Mono', monospace;
+    font-size:20px;
+    letter-spacing:10px;
+    text-indent:10px;
+    padding:9px 6px;
+    outline:none;
+    text-align:center;
+  }
+  #code-input:focus{border-color:var(--green);}
+  #code-submit{flex:0 0 auto;}
+  .code-msg{
+    margin-top:10px;
+    font-size:11px;
+    letter-spacing:.5px;
+    min-height:16px;
+    color:var(--red);
+  }
+  .code-msg.ok{color:var(--green);}
+
+  /* ---- Declassified file viewer ---- */
+  #file-view{
+    position:fixed;inset:0;
+    z-index:300;
+    background:#04070a;
+    display:none;
+  }
+  #file-view.active{display:block;}
+  .fv-inner{
+    height:100%;
+    display:flex;
+    flex-direction:column;
+  }
+  .fv-bar{
+    flex:0 0 auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    background:var(--green-dim);
+    color:#04160a;
+    font-size:12px;
+    font-weight:bold;
+    letter-spacing:1.5px;
+    padding:8px 12px;
+  }
+  .fv-bar button{
+    background:transparent;
+    border:1px solid #04160a;
+    color:#04160a;
+    font-size:11px;
+    padding:5px 10px;
+    letter-spacing:1px;
+    width:auto;
+  }
+  .fv-bar button:hover{background:#04160a;color:var(--green);}
+  .fv-scroll{
+    flex:1 1 auto;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:26px 24px 60px;
+    max-width:760px;
+    width:100%;
+    margin:0 auto;
+  }
+  .fv-stamp{
+    display:inline-block;
+    border:1px solid var(--amber);
+    color:var(--amber);
+    font-size:10.5px;
+    letter-spacing:2px;
+    padding:3px 9px;
+    margin-bottom:16px;
+  }
+  .fv-title{
+    font-family:'VT323', monospace;
+    font-size:44px;
+    letter-spacing:4px;
+    color:var(--green);
+    margin:0 0 20px;
+    transition:opacity .38s ease, filter .38s ease, color .38s ease;
+  }
+  .fv-title.morphing{opacity:0;filter:blur(6px);}
+  .fv-fields{
+    border-top:1px solid var(--green-dim);
+    border-bottom:1px solid var(--green-dim);
+    padding:10px 0;
+    margin-bottom:20px;
+  }
+  .fv-frow{
+    display:flex;
+    gap:14px;
+    padding:3px 0;
+    font-size:13px;
+    line-height:1.6;
+  }
+  .fv-frow .fk{
+    flex:0 0 96px;
+    color:var(--grey);
+    letter-spacing:.5px;
+  }
+  .fv-frow .fv{color:var(--green);}
+  .fv-head{
+    color:var(--amber);
+    font-size:14px;
+    letter-spacing:1.5px;
+    margin:26px 0 10px;
+    padding-bottom:5px;
+    border-bottom:1px dotted rgba(30,107,52,.5);
+  }
+  .fv-p{
+    color:#d7dcd4;
+    font-size:14px;
+    line-height:1.95;
+    margin:0 0 12px;
+    text-align:justify;
+  }
+  .fv-note{
+    color:var(--grey);
+    font-size:12px;
+    line-height:1.8;
+    border-left:2px solid var(--green-dim);
+    padding:6px 0 6px 12px;
+    margin:14px 0;
+  }
+  .fv-log{
+    font-size:13.5px;
+    line-height:1.9;
+    color:#d7dcd4;
+    margin-bottom:8px;
+    padding-left:12px;
+    border-left:1px solid rgba(30,107,52,.5);
+  }
+  .fv-log .fv-who{color:var(--green);}
+  .fv-log.tamper .fv-who{color:#4da6ff;}
+  .fv-log.tamper{color:#9fc9f5;}
+
   /* ---- Tablet portrait ---- */
   @media (max-width:900px){
     #screen{max-width:100%;padding:32px 22px 64px;}
@@ -659,6 +832,19 @@
     .archived-text{font-size:14px;}
     #archived-panel{margin-top:26px;}
     #archived-restart{width:auto;}
+
+    .code-panel{margin-top:26px;}
+    #code-input{font-size:18px;letter-spacing:8px;text-indent:8px;}
+    #code-submit{width:auto;}
+    .fv-scroll{padding:20px 16px 50px;}
+    .fv-title{font-size:32px;letter-spacing:2px;}
+    .fv-bar{font-size:10.5px;letter-spacing:.8px;padding:7px 10px;}
+    .fv-frow{font-size:12px;flex-direction:column;gap:0;}
+    .fv-frow .fk{flex:none;font-size:11px;}
+    .fv-head{font-size:13px;}
+    .fv-p{font-size:13.5px;line-height:1.9;text-align:left;}
+    .fv-log{font-size:12.5px;}
+    .fv-note{font-size:11.5px;}
 
     .finale-greeting{font-size:28px;letter-spacing:1px;}
     .finale-word{font-size:12px;}
@@ -781,6 +967,29 @@
   <div id="archived-panel">
     <p class="archived-text" id="archived-text"></p>
     <button id="archived-restart">重新啟動終端</button>
+    <div class="code-panel">
+      <div class="code-label">▮ 檔案調閱 / ARCHIVE RETRIEVAL</div>
+      <div class="code-hint">輸入四位數檔案編號以調閱殘存紀錄</div>
+      <div class="code-row">
+        <input type="text" id="code-input" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false" placeholder="＿＿＿＿">
+        <button id="code-submit">調閱</button>
+      </div>
+      <div class="code-msg" id="code-msg"></div>
+    </div>
+  </div>
+</div>
+
+<div id="file-view">
+  <div class="fv-inner">
+    <div class="fv-bar">
+      <span class="fv-bar-left" id="fv-code">AA-████</span>
+      <button id="fv-close">✕ 關閉檔案</button>
+    </div>
+    <div class="fv-scroll">
+      <div class="fv-stamp">已解密 / DECLASSIFIED</div>
+      <h2 class="fv-title" id="fv-title"></h2>
+      <div class="fv-body" id="fv-body"></div>
+    </div>
   </div>
 </div>
 
@@ -806,6 +1015,22 @@
 
   let playerName = '訪客';
   let pageIndex = 0;
+  let pageToken = 0;
+  let finalIntrusionLine = null;
+
+  function scrollToTop(){
+    // Assigning scrollTop directly cancels any in-flight smooth-scroll animation,
+    // which window.scrollTo alone does not reliably do on mobile browsers.
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    try{ window.scrollTo({top:0, left:0, behavior:'auto'}); }
+    catch(e){ window.scrollTo(0,0); }
+  }
+
+  function scrollToBottom(){
+    try{ window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'}); }
+    catch(e){ window.scrollTo(0, document.body.scrollHeight); }
+  }
   function updatePageIndicator(){
     pageIndicatorEl.textContent = '案卷頁次 ' + String(pageIndex).padStart(2,'0');
   }
@@ -904,6 +1129,7 @@
   }
 
   function addLine(text, cls, cb, instant){
+    const myToken = pageToken;
     const p = document.createElement('p');
     p.className = 'line ' + (cls||'');
     logEl.appendChild(p);
@@ -911,15 +1137,18 @@
     const units = parseUnits(text);
     if(instant){
       units.forEach(u=>renderUnit(p, u));
-      window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+      scrollToBottom();
       if(cb) cb();
       return p;
     }
     const speed = cls && cls.indexOf('meta') !== -1 ? 8 : 22;
     let idx = 0;
     function step(){
+      // The page changed underneath us — abandon this line and its callback,
+      // otherwise stale text/buttons leak onto the new page.
+      if(myToken !== pageToken) return;
       if(idx >= units.length){
-        window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+        scrollToBottom();
         if(cb) cb();
         return;
       }
@@ -936,7 +1165,15 @@
     const b = document.createElement('button');
     b.textContent = label;
     if(danger) b.className='danger-btn';
-    b.onclick = onClick;
+    let used = false;
+    b.onclick = function(e){
+      // Mobile browsers can deliver a second synthesized click after a tap;
+      // firing a scene transition twice would double-render the next page.
+      if(used) return;
+      used = true;
+      b.disabled = true;
+      onClick(e);
+    };
     controlsEl.appendChild(b);
     return b;
   }
@@ -981,7 +1218,7 @@
         logEl.appendChild(prompt);
         prompt.style.visibility = 'visible';
         prompt.textContent = (i >= lines.length) ? '▼ 點擊結束本篇' : '▼ 點擊繼續閱讀';
-        window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+        scrollToBottom();
       });
     }
 
@@ -992,19 +1229,34 @@
 
   // ---- PAGE SYSTEM ----
   function newPage(cb){
+    // Invalidate any typewriter still running on the outgoing page.
+    pageToken++;
+    const myToken = pageToken;
+
     clearControls();
-    logEl.style.transition = 'opacity .22s ease';
+    // Clear synchronously. Previously this was deferred by 220ms, which left the
+    // old page's text on screen while the next page began — visible on mobile,
+    // where the CSS fade and the JS timer routinely fall out of sync.
+    logEl.innerHTML = '';
+    logEl.onclick = null;
+    logEl.classList.remove('readable');
+
+    pageIndex += 1;
+    updatePageIndicator();
+    scrollToTop();
+
+    // Fade the incoming content in rather than fading the outgoing content out.
+    logEl.style.transition = 'none';
     logEl.style.opacity = '0';
+    void logEl.offsetHeight; // commit the 0 so the transition below actually runs
+    logEl.style.transition = 'opacity .26s ease';
+    logEl.style.opacity = '1';
+
     setTimeout(()=>{
-      logEl.innerHTML = '';
-      logEl.onclick = null;
-      logEl.classList.remove('readable');
-      pageIndex += 1;
-      updatePageIndicator();
-      window.scrollTo(0,0);
-      logEl.style.opacity = '1';
+      if(myToken !== pageToken) return;
+      scrollToTop();
       if(cb) cb();
-    }, 220);
+    }, 90);
   }
 
   // ---- COMPUTER-MALFUNCTION STATIC (page-jump transition) ----
@@ -1090,6 +1342,7 @@
   }
 
   function micListen(cb){
+    const myToken = pageToken;
     clearControls();
     beep(520, 0.1, 'sine', 0.03);
     const {wrap, bars} = buildWaveform();
@@ -1099,6 +1352,7 @@
       if(finished) return;
       finished = true;
       wrap.remove();
+      if(myToken !== pageToken) return;
       cb();
     }
     try{
@@ -1260,14 +1514,16 @@
 
   function sceneFinalMic(){
     newPage(()=>{
+      finalIntrusionLine = null;
       addLine('記錄結束。基於本檔案暴露風險，系統將對閱覽者本人執行標準認知抵抗力驗證。', 'meta system', ()=>{
         addLine('請對著麥克風緩慢且清晰地複述以下短句：', 'meta', ()=>{
-          addLine('你認識成步堂龍一', 'whisper glitching', ()=>{
-            addLine('我不認識成步堂龍一。', 'system', ()=>{
-              clearControls();
-              addButton('🎙 按下開始複述：「我不認識成步堂龍一。」', ()=>{
-                micListen(proceedToCorruption);
-              });
+          // Reserved here so it later materialises in its original slot,
+          // directly above the phrase the user is asked to repeat.
+          finalIntrusionLine = reserveHiddenLine('你認識成步堂龍一', 'whisper glitching');
+          addLine('我不認識成步堂龍一。', 'system', ()=>{
+            clearControls();
+            addButton('🎙 按下開始複述：「我不認識成步堂龍一。」', ()=>{
+              micListen(proceedToCorruption);
             });
           });
         });
@@ -1275,15 +1531,40 @@
     });
   }
 
+  // Places a line at its natural position in the log but keeps it out of the
+  // flow entirely, so nothing shifts until it is revealed.
+  function reserveHiddenLine(text, cls){
+    const p = document.createElement('p');
+    p.className = 'line emerge ' + (cls||'');
+    p.textContent = text;
+    p.style.display = 'none';
+    logEl.appendChild(p);
+    return p;
+  }
+
+  function revealHiddenLine(p, cb, holdMs){
+    const myToken = pageToken;
+    if(!p){ if(cb) cb(); return; }
+    p.style.display = '';
+    void p.offsetHeight; // commit the visible-but-transparent state
+    p.classList.add('show');
+    setTimeout(()=>{
+      if(myToken !== pageToken) return;
+      if(cb) cb();
+    }, holdMs || 3800);
+  }
+
   function proceedToCorruption(){
     flicker(); shake();
     beep(140, 0.4, 'sawtooth', 0.04);
+    // The intrusive phrase starts bleeding in at the moment the results appear.
+    revealHiddenLine(finalIntrusionLine);
     addLine('☐ 執行音調變率調整程序。', 'meta system pending', ()=>{
       addLine('☑ 程序完成，結果如以下所示。', 'meta system', ()=>{
         addLine('[✘] 驗證未完成，用戶的CRV非處於安全範圍。用戶的CRV已受活性認知危害影響，請待在原處，您所屬站點的 [\'\'///afe07/03\\02/06很快會前往協助。', 'system fail corrupt', ()=>{
           setTimeout(()=>{
             triggerScare(showAppendixHook);
-          }, 300);
+          }, 1500);
         });
       });
     });
@@ -1331,6 +1612,231 @@
   archivedRestartBtn.onclick = function(){
     location.reload();
   };
+
+  // ---- DECLASSIFIED ARCHIVE FILES ----
+  const FILES = {
+    '0706': {
+      code: 'AA-0706',
+      realName: '成步堂龍一',
+      nameColor: '#4da6ff',
+      sections: [
+        { rows: [
+          ['項目編號', 'AA-0706'],
+          ['項目等級', 'Safe（原 Keter，經兩次降級）'],
+          ['收容狀態', '解除實體收容 / 委外監護中'],
+          ['負責站點', 'Site-██'],
+          ['監護人', '御劍怜侍（原編號 B-0302）']
+        ]},
+
+        { h: '特殊收容措施' },
+        { p: [
+          'AA-0706現以具自主意識之個體身分受基金會管理，不再適用任何實體收容程序。AA-0706須每季返回Site-██接受一次穩定性追蹤檢測，檢測項目包含認知輻射殘量、夢境侵入活性，以及對非監護對象之幸福感攝取紀錄。',
+          '鑑於AA-0706對其監護人具高度依附性與排他性，基金會已委請該名人員擔任其日常監護人並提供生活協助。若AA-0706出現連續七日以上與監護人分離之情形，須立即通報Site-██督導組。',
+          'AA-0706不得以任何形式接觸未成年人員之夢境，亦不得對基金會資料庫執行未經授權之編輯行為。相關違規紀錄詳見附錄AA-0706.4。'
+        ]},
+
+        { h: '描述' },
+        { p: [
+          'AA-0706為一不明成因之人形實體，其存在強度依賴人類對其之「認知」而維持。AA-0706以人類的幸福感為食，主要透過夢境與目標接觸，並具備讀取目標記憶之能力，能依據所讀取之記憶重構出目標最容易接納的外貌、身分與過往關係。',
+          'AA-0706的實體化程度與「認知其存在之人類數量」呈正相關。當足夠多的人認識「成步堂龍一」此一身分時，AA-0706便能穩定地於現實世界維持實體形態。基於此特性，基金會早期之收容方針以「限制其被認知」為核心，並嚴格管制所有相關文件之流通與閱覽權限。',
+          '據AA-0706本人陳述，其於首次獵食行為中接觸到目標B-0302，並自述「從此陷入愛河，非他不可」。此後AA-0706對B-0302表現出極端的執著與佔有慾，並多次於夢境中對其施加高強度認知修改，一度導致B-0302出現嚴重的現實感喪失與人格解離傾向。'
+        ]},
+
+        { h: '附錄 AA-0706.3：教化計畫結案報告（████.██.██ 更新）' },
+        { p: [
+          '感謝綾里博士與神乃木博士所犧牲的寶貴時間。經過長達近半年的教化程序與咖啡洗禮（後者特指神乃木博士），AA-0706已能在自主抑制認知修改與夢境干擾的前提下，於現實世界正常生存，其行為模式與一般人類無異。',
+          'AA-0706已完成社會化評估，並於教化程序末期自願解除對B-0302施加之全部認知干擾。B-0302經完整認知復健後，確認無任何殘留影響。本案為基金會少數成功之教化案例。',
+          '現危險等級已下修，僅需透過定期追蹤確保其穩定性。基於AA-0706對B-0302之特殊執著具不可轉移性，基金會委請御劍怜侍先生協助看管本項目。'
+        ]},
+
+        { h: '人員閱覽紀錄' },
+        { logs: [
+          ['綾里博士', '成步堂很努力呢，那孩子說想去考律師，相信他一定能成功的。'],
+          ['神乃木博士', '算那小子幸運，在第201695杯咖啡淋在他頭上前滾出實驗室。'],
+          ['綾里研究員', '御劍檢察官好可憐…雖然感覺他本人也不排斥成步堂哥啦！另外，能請成步堂哥不要再來諮詢我戀愛問題了嗎？']
+        ]}
+      ]
+    },
+
+    '0302': {
+      code: 'B-0302',
+      realName: '御劍怜侍',
+      nameColor: '#ff8fa3',
+      sections: [
+        { rows: [
+          ['原始編號', 'B-0302（目標對象身分已解除）'],
+          ['姓名', '御劍怜侍'],
+          ['年齡', '24'],
+          ['職業', '檢察官'],
+          ['現行身分', 'AA-0706 監護人 / 協助人員']
+        ]},
+
+        { h: '原始狀態摘要' },
+        { p: [
+          'B-0302原為AA-0706唯一之目標對象。因AA-0706長期於夢境中對其施加認知修改，B-0302曾出現記憶植入、現實感喪失，以及對不存在之人際關係產生強烈情感依附等症狀，一度被評估為不可逆之認知污染案例。',
+          '該時期B-0302所留下之私人日記已列為附錄AA-0706.2，作為認知危害漸進式侵蝕之典型病程紀錄留存。'
+        ]},
+
+        { h: '現況' },
+        { p: [
+          'B-0302外貌出眾、性格沉穩冷靜，其紳士氣質之舉止與談吐使其於工作場合廣受歡迎。經AA-0706自願解除全部認知干擾，並完成為期██個月之認知復健後，確認其判斷力、記憶完整性與情感反應皆已恢復正常，無認知危害殘留。',
+          '值得注意的是，B-0302在認知干擾完全解除、且明確知悉AA-0706本質的前提下，仍於自由意志下接受了對方的追求，並與其建立伴侶關係。經三次獨立訪談與交叉比對確認，此決定並非受任何異常影響所致。',
+          '基金會現委請B-0302擔任AA-0706之監護人與看管者。就結果而言，此安排之收容效率遠優於任何既有的物理性收容方案。'
+        ]},
+
+        { h: '附錄 B-0302.1（████.██.██ 更新）' },
+        { p: [
+          '怜侍是最帥氣最可愛世界第一的檢察官！身為伴侶也非常愛撒嬌，剛開始時都會害羞離得遠遠的，之後又很被動都需要我纏上去，但現在會主動要抱抱了！可惜的是他依然不願意和我生孩子，但我會再加油的！'
+        ]},
+        { note: '［系統註記：本段落之修改未經授權。編輯來源指向Site-██訪客區終端，操作者身分比對結果為 AA-0706。內容暫予保留，待督導組裁示後復原。］' },
+
+        { h: '人員閱覽紀錄' },
+        { logs: [
+          ['寶月研究員', '成步堂先生不要再亂竄改檔案了！即使是用科學的方法還是需要很多時間復原！'],
+          ['綾里研究員', '成步堂哥，已經說很多次了人類男性不能生孩子啦！'],
+          ['成步堂', '這又不是甚麼大問題，我可以改造他的身體啊！', true],
+          ['綾里博士', '@成步堂 回來基金會一趟，我們還是得聊一下。']
+        ]}
+      ]
+    }
+  };
+
+  const fileView = document.getElementById('file-view');
+  const fvCode = document.getElementById('fv-code');
+  const fvTitle = document.getElementById('fv-title');
+  const fvBody = document.getElementById('fv-body');
+  const fvScroll = document.querySelector('.fv-scroll');
+  const fvClose = document.getElementById('fv-close');
+  const codeInput = document.getElementById('code-input');
+  const codeSubmit = document.getElementById('code-submit');
+  const codeMsg = document.getElementById('code-msg');
+  let morphTimer = null;
+
+  function renderFileBody(file){
+    fvBody.innerHTML = '';
+    file.sections.forEach(sec=>{
+      if(sec.rows){
+        const wrap = document.createElement('div');
+        wrap.className = 'fv-fields';
+        sec.rows.forEach(r=>{
+          const row = document.createElement('div');
+          row.className = 'fv-frow';
+          const k = document.createElement('span');
+          k.className = 'fk'; k.textContent = r[0];
+          const v = document.createElement('span');
+          v.className = 'fv'; v.textContent = r[1];
+          row.appendChild(k); row.appendChild(v);
+          wrap.appendChild(row);
+        });
+        fvBody.appendChild(wrap);
+      }
+      if(sec.h){
+        const h = document.createElement('div');
+        h.className = 'fv-head';
+        h.textContent = sec.h;
+        fvBody.appendChild(h);
+      }
+      if(sec.p){
+        sec.p.forEach(t=>{
+          const p = document.createElement('p');
+          p.className = 'fv-p';
+          p.textContent = t;
+          fvBody.appendChild(p);
+        });
+      }
+      if(sec.note){
+        const n = document.createElement('div');
+        n.className = 'fv-note';
+        n.textContent = sec.note;
+        fvBody.appendChild(n);
+      }
+      if(sec.logs){
+        sec.logs.forEach(l=>{
+          const d = document.createElement('div');
+          d.className = 'fv-log' + (l[2] ? ' tamper' : '');
+          const who = document.createElement('span');
+          who.className = 'fv-who';
+          who.textContent = l[0] + '：';
+          d.appendChild(who);
+          d.appendChild(document.createTextNode(l[1]));
+          fvBody.appendChild(d);
+        });
+      }
+    });
+  }
+
+  function openArchiveFile(key){
+    const file = FILES[key];
+    if(!file) return;
+    renderFileBody(file);
+    fvCode.textContent = file.code;
+    fvTitle.textContent = file.code;
+    fvTitle.style.color = '';
+    fvTitle.classList.remove('morphing');
+    fileView.classList.add('active');
+    if(fvScroll) fvScroll.scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+
+    // The containment designation dissolves into the name of a person.
+    clearTimeout(morphTimer);
+    morphTimer = setTimeout(()=>{
+      fvTitle.classList.add('morphing');
+      setTimeout(()=>{
+        fvTitle.textContent = file.realName;
+        fvTitle.style.color = file.nameColor;
+        fvTitle.classList.remove('morphing');
+        beep(660, 0.12, 'sine', 0.025);
+      }, 380);
+    }, 2000);
+  }
+
+  function closeArchiveFile(){
+    clearTimeout(morphTimer);
+    fileView.classList.remove('active');
+    document.body.style.overflow = 'hidden'; // lockdown screen remains locked
+  }
+
+  function normaliseDigits(s){
+    // Chinese IMEs readily produce fullwidth digits (０-９); fold them to ASCII.
+    return (s || '').replace(/[\uFF10-\uFF19]/g, ch =>
+      String.fromCharCode(ch.charCodeAt(0) - 0xFF10 + 0x30)
+    );
+  }
+
+  function submitCode(){
+    const raw = normaliseDigits(codeInput.value).trim();
+    if(!/^\d{4}$/.test(raw)){
+      codeMsg.className = 'code-msg';
+      codeMsg.textContent = '格式錯誤：需為四位數字。';
+      return;
+    }
+    if(FILES[raw]){
+      codeMsg.className = 'code-msg ok';
+      codeMsg.textContent = '調閱成功，正在解密…';
+      beep(520, 0.1, 'sine', 0.03);
+      codeInput.value = '';
+      setTimeout(()=>{
+        codeMsg.textContent = '';
+        codeMsg.className = 'code-msg';
+        openArchiveFile(raw);
+      }, 650);
+    } else {
+      codeMsg.className = 'code-msg';
+      codeMsg.textContent = '查無此編號，或該檔案已永久銷毀。';
+      beep(150, 0.2, 'sawtooth', 0.03);
+    }
+  }
+
+  if(codeInput){
+    codeInput.addEventListener('input', ()=>{
+      codeInput.value = normaliseDigits(codeInput.value).replace(/\D/g,'').slice(0,4);
+    });
+    codeInput.onkeydown = function(e){
+      if(e.key === 'Enter'){ submitCode(); }
+    };
+  }
+  if(codeSubmit) codeSubmit.onclick = submitCode;
+  if(fvClose) fvClose.onclick = closeArchiveFile;
 
   function sceneEpilogueDiaries(){
     newPage(()=>{
@@ -1486,24 +1992,25 @@
 
   function spawnSwarm(container, cb){
     let count = 0;
-    const maxCount = 200;
+    const maxCount = 700;
     const iv = setInterval(()=>{
-      for(let k=0;k<4;k++){
+      for(let k=0;k<12;k++){
         const el = document.createElement('div');
         el.className = 'finale-word';
         el.textContent = '你認識成步堂龍一';
-        el.style.top = (Math.random()*94)+'%';
-        el.style.left = (Math.random()*88)+'%';
-        el.style.fontSize = (13+Math.random()*17)+'px';
-        el.style.transform = 'rotate('+(Math.random()*26-13)+'deg)';
+        el.style.top = (Math.random()*99)+'%';
+        // Allow slight overhang past both edges so no margin is left bare.
+        el.style.left = (Math.random()*104 - 6)+'%';
+        el.style.fontSize = (12+Math.random()*20)+'px';
+        el.style.transform = 'rotate('+(Math.random()*30-15)+'deg)';
         container.appendChild(el);
         count++;
       }
       if(count>=maxCount){
         clearInterval(iv);
-        setTimeout(cb, 500);
+        setTimeout(cb, 600);
       }
-    }, 55);
+    }, 40);
   }
 
   const NARUHODOU_NAMES = ['成步堂','成步堂龍一','龍一'];
