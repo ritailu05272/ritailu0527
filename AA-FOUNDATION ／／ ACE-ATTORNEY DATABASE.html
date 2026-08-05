@@ -366,6 +366,34 @@
   .sysrow .sv{color:var(--green);text-align:right;letter-spacing:.5px;}
   .sysrow .sv-warn{color:var(--amber);}
 
+  .reset-row{
+    margin:-6px 0 16px;
+    text-align:left;
+  }
+  #reset-progress{
+    background:transparent;
+    border:none;
+    color:#5c6b60;
+    font-family:'Share Tech Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:.5px;
+    padding:2px 0;
+    cursor:pointer;
+    width:auto;
+    text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  #reset-progress:hover{background:transparent;color:var(--amber);}
+  #reset-progress.arm{color:var(--red);}
+  .reset-msg{
+    display:block;
+    color:var(--green);
+    font-size:10.5px;
+    letter-spacing:.4px;
+    margin-top:5px;
+    min-height:13px;
+  }
+
   .bootlog{
     font-size:11px;
     line-height:1.75;
@@ -538,67 +566,71 @@
 
   #lockdown{
     position:fixed;inset:0;
-    background:#000;
+    background:var(--bg);
     z-index:110;
     display:none;
-    flex-direction:column;
     align-items:center;
     justify-content:center;
-    text-align:center;
-    padding:30px;
+    text-align:left;
+    padding:24px 20px;
     overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
   }
   #lockdown.active{display:flex;}
-  .lockdown-block{
-    max-width:560px;
-  }
+  /* Shares the login terminal's frame; only the accent colour differs. */
+  .lock-box{max-width:500px;}
+  .lock-titlebar{background:var(--red-dim);color:#ffd8de;}
+  .lock-titlebar .lt-dot{background:#ffd8de;}
+  .lock-mark{border-color:var(--red);color:var(--red);}
   #lockdown h1{
     font-family:'VT323', monospace;
-    font-size:52px;
+    font-size:32px;
     color:var(--red);
-    letter-spacing:8px;
-    margin:0 0 20px;
+    letter-spacing:5px;
+    margin:0 0 18px;
+    text-align:center;
     animation:pulseRed 1.1s ease-in-out infinite;
   }
   @keyframes pulseRed{
     0%,100%{opacity:1;text-shadow:0 0 10px rgba(255,31,61,.6);}
     50%{opacity:.55;text-shadow:0 0 30px rgba(255,31,61,1);}
   }
-  #lockdown p{
+  #lockdown #lockdown-body{
     color:var(--grey);
-    font-size:14px;
-    max-width:520px;
-    line-height:1.8;
-    margin:0;
+    font-size:12.5px;
+    line-height:1.85;
+    margin:0 0 4px;
+    text-align:left;
   }
+  #lockdown .sysrow .sv-bad{color:var(--red);}
   #archived-panel{
     display:none;
     flex-direction:column;
-    align-items:center;
-    margin-top:34px;
+    align-items:stretch;
+    margin-top:20px;
     opacity:0;
     transition:opacity .6s ease;
   }
   #archived-panel.show{display:flex;opacity:1;}
-  .archived-text{
+  #lockdown .archived-text{
     color:var(--green);
-    font-size:15px;
+    font-size:12.5px;
     line-height:1.9;
-    max-width:480px;
-    letter-spacing:.5px;
+    letter-spacing:.4px;
     margin:0;
+    text-align:left;
   }
   #archived-restart{
-    margin-top:24px;
+    margin-top:22px;
+    width:100%;
   }
 
   /* ---- Archive retrieval code panel ---- */
   .code-panel{
-    margin-top:34px;
-    padding-top:20px;
+    margin-top:20px;
+    padding-top:18px;
     border-top:1px dotted rgba(30,107,52,.5);
     width:100%;
-    max-width:340px;
   }
   .code-label{
     font-size:11px;
@@ -759,6 +791,153 @@
   .fv-log.tamper .fv-who{color:#4da6ff;}
   .fv-log.tamper{color:#9fc9f5;}
 
+  /* ---- Redacted (censored) text ---- */
+  .redact{
+    display:inline;
+    background:#0d1410;
+    color:transparent;
+    border-bottom:1px solid rgba(30,107,52,.6);
+    cursor:pointer;
+    letter-spacing:.5px;
+    user-select:none;
+    transition:color .5s ease, background .5s ease;
+  }
+  .redact::before{
+    content:attr(data-mask);
+    color:#243028;
+    letter-spacing:0;
+  }
+  .redact:hover{background:#111c15;}
+  .redact.revealed{
+    background:rgba(255,176,32,.08);
+    color:var(--amber);
+    border-bottom:1px solid var(--amber);
+    cursor:default;
+    user-select:text;
+  }
+  .redact.revealed::before{content:'';}
+
+  /* ---- Clearance badges ---- */
+  .clear-badge{
+    display:inline-block;
+    border:1px solid var(--green);
+    color:var(--green);
+    font-size:10px;
+    letter-spacing:1.5px;
+    padding:2px 7px;
+    margin-left:8px;
+    vertical-align:middle;
+  }
+  .clear-badge.l4{border-color:var(--amber);color:var(--amber);}
+  .clear-badge.l5{border-color:#ff8fa3;color:#ff8fa3;}
+
+  .code-index{
+    margin-top:14px;
+    text-align:left;
+    font-size:11px;
+    line-height:1.9;
+    color:#5c6b60;
+  }
+  .code-index .ci-row{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    border-bottom:1px dotted rgba(30,107,52,.35);
+    padding:2px 0;
+  }
+  .code-index .ci-open{color:var(--green);}
+  .code-index .ci-lock{color:#4a5850;}
+  .code-index .ci-seen{color:var(--amber);}
+
+  /* ---- Evidence puzzle ---- */
+  #evidence-view{
+    position:fixed;inset:0;
+    z-index:320;
+    background:#04070a;
+    display:none;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:26px 20px 50px;
+  }
+  #evidence-view.active{display:block;}
+  .ev-wrap{max-width:620px;margin:0 auto;}
+  .ev-head{
+    font-family:'VT323', monospace;
+    font-size:34px;
+    color:var(--amber);
+    letter-spacing:3px;
+    margin-bottom:8px;
+  }
+  .ev-sub{
+    font-size:12.5px;
+    color:var(--grey);
+    line-height:1.85;
+    margin-bottom:6px;
+  }
+  .ev-q{
+    color:#d7dcd4;
+    font-size:15px;
+    line-height:1.9;
+    border-left:2px solid var(--amber);
+    padding:8px 0 8px 12px;
+    margin:18px 0 20px;
+  }
+  .ev-hint{
+    color:var(--amber);
+    font-size:12.5px;
+    line-height:1.85;
+    letter-spacing:.3px;
+    margin-bottom:20px;
+  }
+  .ev-grid{display:flex;flex-direction:column;gap:10px;}
+  .ev-item{
+    text-align:left;
+    border:1px solid var(--green-dim);
+    background:#000;
+    color:var(--green);
+    font-family:'Share Tech Mono', monospace;
+    font-size:14px;
+    padding:13px 15px;
+    cursor:pointer;
+    letter-spacing:.5px;
+    line-height:1.6;
+    width:100%;
+    transition:background .18s, color .18s, border-color .18s;
+  }
+  .ev-item:hover{background:var(--green);color:#000;}
+  .ev-item .ev-no{color:var(--grey);margin-right:12px;display:inline-block;min-width:1.6em;}
+  .ev-item:hover .ev-no{color:#04160a;}
+  .ev-item.wrong{
+    border-color:var(--red);
+    color:var(--red);
+    animation:shake .35s linear;
+  }
+  .ev-item.wrong:hover{background:transparent;color:var(--red);}
+  .ev-item.right{border-color:var(--amber);color:var(--amber);}
+  .ev-item.right:hover{background:var(--amber);color:#000;}
+  .ev-msg{
+    margin-top:18px;
+    font-size:13px;
+    line-height:1.85;
+    min-height:20px;
+    color:var(--red);
+  }
+  .ev-msg.ok{color:var(--amber);}
+  .ev-back{margin-top:22px;}
+
+  /* ---- Sound toggle ---- */
+  #sound-toggle{
+    background:transparent;
+    border:1px solid var(--green-dim);
+    color:var(--grey);
+    font-size:10px;
+    letter-spacing:1px;
+    padding:2px 7px;
+    cursor:pointer;
+    width:auto;
+  }
+  #sound-toggle:hover{background:var(--green-dim);color:#04160a;}
+
   /* ---- Tablet portrait ---- */
   @media (max-width:900px){
     #screen{max-width:100%;padding:32px 22px 64px;}
@@ -766,7 +945,6 @@
     .line{font-size:17px;}
     .line.diary.big{font-size:21px;}
     .line.entity.big{font-size:19px;}
-    #lockdown h1{font-size:44px;letter-spacing:6px;}
     .finale-greeting{font-size:38px;}
   }
 
@@ -826,14 +1004,14 @@
     #footnote-box{padding:18px 16px;}
     #footnote-box .fn-text{font-size:13px;}
 
-    #lockdown{padding:26px 18px;justify-content:flex-start;padding-top:12vh;}
-    #lockdown h1{font-size:30px;letter-spacing:3px;}
-    #lockdown p{font-size:13px;}
-    .archived-text{font-size:14px;}
-    #archived-panel{margin-top:26px;}
-    #archived-restart{width:auto;}
+    #lockdown{padding:18px 14px;align-items:flex-start;}
+    #lockdown h1{font-size:25px;letter-spacing:2px;}
+    #lockdown #lockdown-body{font-size:11.5px;}
+    #lockdown .archived-text{font-size:11.5px;}
+    #archived-panel{margin-top:18px;}
+    #archived-restart{width:100%;}
 
-    .code-panel{margin-top:26px;}
+    .code-panel{margin-top:18px;}
     #code-input{font-size:18px;letter-spacing:8px;text-indent:8px;}
     #code-submit{width:auto;}
     .fv-scroll{padding:20px 16px 50px;}
@@ -856,16 +1034,16 @@
     .crest-line2{font-size:8.5px;}
     .login-crest{gap:10px;}
     .sysrow{font-size:10px;}
-    #lockdown h1{font-size:25px;letter-spacing:2px;}
+    #lockdown h1{font-size:21px;letter-spacing:1px;}
     .finale-greeting{font-size:24px;}
     .line{font-size:15px;}
   }
 
-  /* ---- Landscape phones: keep lockdown scrollable ---- */
+  /* ---- Landscape phones: keep the boxed screens scrollable ---- */
   @media (max-height:520px){
-    #lockdown{justify-content:flex-start;padding-top:24px;}
-    #lockdown h1{font-size:28px;margin-bottom:12px;}
-    #archived-panel{margin-top:20px;}
+    #lockdown, #login-screen{align-items:flex-start;}
+    #lockdown h1{font-size:24px;margin-bottom:12px;}
+    #archived-panel{margin-top:16px;}
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -901,9 +1079,14 @@
         <div class="sysrow"><span class="sk">站點代號</span><span class="sv">SITE-██</span></div>
         <div class="sysrow"><span class="sk">終端機編號</span><span class="sv" id="term-id">TRM-████</span></div>
         <div class="sysrow"><span class="sk">連線協定</span><span class="sv">SCiPNET / AES-256</span></div>
-        <div class="sysrow"><span class="sk">存取層級</span><span class="sv">LEVEL 3 / 研究人員</span></div>
+        <div class="sysrow"><span class="sk">存取層級</span><span class="sv" id="login-clearance">LEVEL 3 / 研究人員</span></div>
         <div class="sysrow"><span class="sk">認知危害防護</span><span class="sv sv-warn">未啟用</span></div>
         <div class="sysrow"><span class="sk">系統時間</span><span class="sv" id="sys-clock">--:--:--</span></div>
+      </div>
+
+      <div class="reset-row">
+        <button id="reset-progress">▸ 清除本機存取紀錄</button>
+        <span class="reset-msg" id="reset-msg"></span>
       </div>
 
       <div class="bootlog" id="bootlog"></div>
@@ -943,6 +1126,7 @@
     <span class="header-right">
       <span class="blink">● 連線中</span>
       <span class="page-indicator" id="page-indicator">案卷頁次 00</span>
+      <button id="sound-toggle">♪ 音效：開</button>
     </span>
   </header>
 
@@ -960,22 +1144,71 @@
 </div>
 
 <div id="lockdown">
-  <div class="lockdown-block">
-    <h1>[ 終端已鎖定 ]</h1>
-    <p id="lockdown-body"></p>
-  </div>
-  <div id="archived-panel">
-    <p class="archived-text" id="archived-text"></p>
-    <button id="archived-restart">重新啟動終端</button>
-    <div class="code-panel">
-      <div class="code-label">▮ 檔案調閱 / ARCHIVE RETRIEVAL</div>
-      <div class="code-hint">輸入四位數檔案編號以調閱殘存紀錄</div>
-      <div class="code-row">
-        <input type="text" id="code-input" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false" placeholder="＿＿＿＿">
-        <button id="code-submit">調閱</button>
-      </div>
-      <div class="code-msg" id="code-msg"></div>
+  <div class="login-box lock-box">
+    <div class="login-titlebar lock-titlebar">
+      <span class="lt-left"><span class="lt-dot"></span>SECURE TERMINAL v4.11</span>
+      <span class="lt-right">SESSION TERMINATED</span>
     </div>
+
+    <div class="login-body">
+      <div class="login-crest">
+        <div class="crest-mark lock-mark">AA</div>
+        <div class="crest-text">
+          <div class="crest-line1">AA-FOUNDATION</div>
+          <div class="crest-line2">ACE-ATTORNEY DATABASE</div>
+        </div>
+      </div>
+
+      <h1>[ 終端已鎖定 ]</h1>
+
+      <div class="sysinfo">
+        <div class="sysrow"><span class="sk">連線狀態</span><span class="sv sv-bad">已中斷</span></div>
+        <div class="sysrow"><span class="sk">認知污染</span><span class="sv sv-bad">已檢出</span></div>
+        <div class="sysrow"><span class="sk">現場人員</span><span class="sv sv-warn">已派遣</span></div>
+        <div class="sysrow"><span class="sk">終端機編號</span><span class="sv" id="lock-term-id">TRM-████</span></div>
+        <div class="sysrow"><span class="sk">存取層級</span><span class="sv" id="lock-clearance">LEVEL 3 / 研究人員</span></div>
+      </div>
+
+      <p id="lockdown-body"></p>
+
+      <div id="archived-panel">
+        <div class="notice-block">
+          <div class="notice-head">▮ 封存通知 / ARCHIVED</div>
+          <p class="archived-text" id="archived-text"></p>
+        </div>
+
+        <div class="code-panel">
+          <div class="code-label">▮ 檔案調閱 / ARCHIVE RETRIEVAL</div>
+          <div class="code-hint" id="code-hint">輸入四位數檔案編號以調閱殘存紀錄</div>
+          <div class="code-row">
+            <input type="text" id="code-input" inputmode="numeric" maxlength="4" autocomplete="off" spellcheck="false" placeholder="＿＿＿＿">
+            <button id="code-submit">調閱</button>
+          </div>
+          <div class="code-msg" id="code-msg"></div>
+          <div class="code-index" id="code-index"></div>
+        </div>
+
+        <button id="archived-restart">重新啟動終端</button>
+      </div>
+
+      <div class="login-footer">
+        未經授權之存取行為將被完整記錄並追蹤。<br>
+        本終端受基金會保密協定第 ██ 條規範。
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="evidence-view">
+  <div class="ev-wrap">
+    <div class="ev-head">認知污染源鑑定</div>
+    <div class="ev-sub">程序編號 AA-0706-EV／提報權限：LEVEL 3</div>
+    <div class="ev-sub">通過本鑑定程序者，其存取權限將提升至 LEVEL 4。</div>
+    <div class="ev-q" id="ev-question"></div>
+    <div class="ev-hint" id="ev-hint"></div>
+    <div class="ev-grid" id="ev-grid"></div>
+    <div class="ev-msg" id="ev-msg"></div>
+    <div class="ev-back"><button id="ev-close">✕ 返回終端</button></div>
   </div>
 </div>
 
@@ -1046,9 +1279,28 @@
     document.body.classList.add('flicker');
   }
 
+  // ---- AUDIO ----
+  // One shared context: creating a new AudioContext per sound (the old approach)
+  // is far too costly once per-keystroke clicks are involved, and browsers cap
+  // the number of live contexts.
+  let audioCtx = null;
+  let soundOn = true;
+  function getAudio(){
+    if(audioCtx) return audioCtx;
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(e){ audioCtx = null; }
+    return audioCtx;
+  }
+  function resumeAudio(){
+    const ctx = getAudio();
+    if(ctx && ctx.state === 'suspended'){ ctx.resume().catch(()=>{}); }
+  }
+
   function beep(freq, dur, type, vol){
+    if(!soundOn) return;
+    const ctx = getAudio();
+    if(!ctx) return;
     try{
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = type || 'square';
@@ -1056,9 +1308,101 @@
       gain.gain.value = vol || 0.05;
       osc.connect(gain); gain.connect(ctx.destination);
       osc.start();
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
       osc.stop(ctx.currentTime + dur);
     }catch(e){}
+  }
+
+  // Electrical hiss used when a file decrypts or the screen tears.
+  function noiseBurst(dur, vol){
+    if(!soundOn) return;
+    const ctx = getAudio();
+    if(!ctx) return;
+    try{
+      const len = Math.floor(ctx.sampleRate * (dur || 0.3));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for(let i=0;i<len;i++){
+        data[i] = (Math.random()*2 - 1) * (1 - i/len);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.value = 900;
+      const gain = ctx.createGain();
+      gain.gain.value = vol || 0.05;
+      src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      src.start();
+    }catch(e){}
+  }
+
+  function alarmBuzz(){
+    if(!soundOn) return;
+    beep(320, 0.16, 'square', 0.045);
+    setTimeout(()=>beep(200, 0.26, 'square', 0.045), 170);
+  }
+
+  let lastClick = 0;
+  function typeClick(){
+    if(!soundOn) return;
+    const now = performance.now();
+    if(now - lastClick < 45) return; // throttle so fast typing stays a texture
+    lastClick = now;
+    beep(1500 + Math.random()*400, 0.014, 'square', 0.012);
+  }
+
+  // ---- PERSISTENT CLEARANCE ----
+  // Falls back to memory when storage is unavailable (private mode / sandboxed
+  // preview frames), so the game still runs, just without persistence.
+  const store = (function(){
+    let mem = {};
+    let ok = false;
+    try{
+      const k = '__aa_probe__';
+      window.localStorage.setItem(k, '1');
+      window.localStorage.removeItem(k);
+      ok = true;
+    }catch(e){ ok = false; }
+    return {
+      persistent: ok,
+      get(k){
+        try{ return ok ? window.localStorage.getItem(k) : (k in mem ? mem[k] : null); }
+        catch(e){ return (k in mem ? mem[k] : null); }
+      },
+      set(k, v){
+        try{ if(ok) window.localStorage.setItem(k, v); else mem[k] = v; }
+        catch(e){ mem[k] = v; }
+      },
+      remove(k){
+        try{ if(ok) window.localStorage.removeItem(k); }catch(e){}
+        delete mem[k];
+      }
+    };
+  })();
+
+  const CLEARANCE_KEY = 'aa0706_clearance';
+  const SEEN_KEY = 'aa0706_seen';
+
+  function getClearance(){
+    const v = parseInt(store.get(CLEARANCE_KEY), 10);
+    return (v >= 3 && v <= 5) ? v : 3;
+  }
+  function setClearance(v){
+    if(v > getClearance()) store.set(CLEARANCE_KEY, String(v));
+    updateClearanceUI();
+  }
+  function getSeen(){
+    try{ return JSON.parse(store.get(SEEN_KEY) || '[]') || []; }
+    catch(e){ return []; }
+  }
+  function markSeen(code){
+    const s = getSeen();
+    if(s.indexOf(code) === -1){
+      s.push(code);
+      store.set(SEEN_KEY, JSON.stringify(s));
+    }
+    updateClearanceUI();
   }
 
   // ---- FOOTNOTES ----
@@ -1153,6 +1497,7 @@
         return;
       }
       renderUnit(p, units[idx]);
+      typeClick();
       idx++;
       setTimeout(step, speed);
     }
@@ -1604,7 +1949,9 @@
     archivedText.textContent = '';
     archivedPanel.classList.remove('show');
     setTimeout(()=>{
-      archivedText.textContent = '檔案已緊急封存。依據基金會標準協定，本檔案因涉及活性認知危害，已即刻進行封存處置，所有相關存取權限均已撤銷。';
+      updateEndingText();
+      updateClearanceUI();
+      if(getClearance() < 4) showEvidenceOffer();
       archivedPanel.classList.add('show');
     }, 1200);
   }
@@ -1613,19 +1960,23 @@
     location.reload();
   };
 
-  // ---- DECLASSIFIED ARCHIVE FILES ----
+  // ---- DECLASSIFIED ARCHIVE ----
+  // ⟦...⟧ marks censored text: rendered as a black bar until the reader clicks it.
   const FILES = {
     '0706': {
       code: 'AA-0706',
       realName: '成步堂龍一',
       nameColor: '#4da6ff',
+      level: 3,
+      kind: '人事檔案 / PERSONNEL FILE',
       sections: [
         { rows: [
           ['項目編號', 'AA-0706'],
           ['項目等級', 'Safe（原 Keter，經兩次降級）'],
           ['收容狀態', '解除實體收容 / 委外監護中'],
           ['負責站點', 'Site-██'],
-          ['監護人', '御劍怜侍（原編號 B-0302）']
+          ['監護人', '御劍怜侍（原編號 B-0302）'],
+          ['現行職業', '辯護律師']
         ]},
 
         { h: '特殊收容措施' },
@@ -1639,7 +1990,14 @@
         { p: [
           'AA-0706為一不明成因之人形實體，其存在強度依賴人類對其之「認知」而維持。AA-0706以人類的幸福感為食，主要透過夢境與目標接觸，並具備讀取目標記憶之能力，能依據所讀取之記憶重構出目標最容易接納的外貌、身分與過往關係。',
           'AA-0706的實體化程度與「認知其存在之人類數量」呈正相關。當足夠多的人認識「成步堂龍一」此一身分時，AA-0706便能穩定地於現實世界維持實體形態。基於此特性，基金會早期之收容方針以「限制其被認知」為核心，並嚴格管制所有相關文件之流通與閱覽權限。',
-          '據AA-0706本人陳述，其於首次獵食行為中接觸到目標B-0302，並自述「從此陷入愛河，非他不可」。此後AA-0706對B-0302表現出極端的執著與佔有慾，並多次於夢境中對其施加高強度認知修改，一度導致B-0302出現嚴重的現實感喪失與人格解離傾向。'
+          '據AA-0706本人陳述，其於首次獵食行為中接觸到目標B-0302，並自述「從此陷入愛河，非他不可」。此後AA-0706對B-0302表現出極端的執著與佔有慾，並多次於夢境中對其施加高強度認知修改，一度導致B-0302出現嚴重的現實感喪失與人格解離傾向。',
+          '早期收容作業之最大障礙在於：AA-0706每次接觸皆會重構身分，使基金會難以鎖定其本體。真正令其偽裝出現破綻者，並非任何監測儀器，而是一項⟦時序矛盾的隨身物品⟧。詳細鑑定程序已另案歸檔。'
+        ]},
+
+        { h: '心理評估摘要' },
+        { p: [
+          '智能評估遠高於人類平均值，語言能力與邏輯推演能力尤為突出。情緒表現豐富且外顯，具高度共感能力——此點於非人類實體中極為罕見，亦被認為是教化程序得以成功之主因。',
+          '主要風險因子為其對單一對象之極端專一性。評估認為，若監護人B-0302發生不可逆之損傷或死亡，AA-0706極可能於72小時內回退至Keter級行為模式。本項目已列為Site-██之常設風險備註。'
         ]},
 
         { h: '附錄 AA-0706.3：教化計畫結案報告（████.██.██ 更新）' },
@@ -1648,6 +2006,7 @@
           'AA-0706已完成社會化評估，並於教化程序末期自願解除對B-0302施加之全部認知干擾。B-0302經完整認知復健後，確認無任何殘留影響。本案為基金會少數成功之教化案例。',
           '現危險等級已下修，僅需透過定期追蹤確保其穩定性。基於AA-0706對B-0302之特殊執著具不可轉移性，基金會委請御劍怜侍先生協助看管本項目。'
         ]},
+        { note: '［相關文件：事件報告 AA-0706-1225、訪談紀錄 AA-0706-0415。上述文件需 LEVEL 4 以上權限方可調閱。］' },
 
         { h: '人員閱覽紀錄' },
         { logs: [
@@ -1662,19 +2021,23 @@
       code: 'B-0302',
       realName: '御劍怜侍',
       nameColor: '#ff8fa3',
+      level: 3,
+      kind: '人事檔案 / PERSONNEL FILE',
       sections: [
         { rows: [
           ['原始編號', 'B-0302（目標對象身分已解除）'],
           ['姓名', '御劍怜侍'],
           ['年齡', '24'],
           ['職業', '檢察官'],
-          ['現行身分', 'AA-0706 監護人 / 協助人員']
+          ['現行身分', 'AA-0706 監護人 / 協助人員'],
+          ['認知殘留', '未檢出']
         ]},
 
         { h: '原始狀態摘要' },
         { p: [
           'B-0302原為AA-0706唯一之目標對象。因AA-0706長期於夢境中對其施加認知修改，B-0302曾出現記憶植入、現實感喪失，以及對不存在之人際關係產生強烈情感依附等症狀，一度被評估為不可逆之認知污染案例。',
-          '該時期B-0302所留下之私人日記已列為附錄AA-0706.2，作為認知危害漸進式侵蝕之典型病程紀錄留存。'
+          '該時期B-0302所留下之私人日記已列為附錄AA-0706.2，作為認知危害漸進式侵蝕之典型病程紀錄留存。',
+          '值得註記者：B-0302於幼年時期曾遭遇⟦DL-6號事件⟧，該創傷經驗被認為是AA-0706得以順利植入記憶的關鍵切入點——AA-0706所偽造的「童年摯友」身分，恰好填補了B-0302記憶中最脆弱的一段空白。'
         ]},
 
         { h: '現況' },
@@ -1682,6 +2045,12 @@
           'B-0302外貌出眾、性格沉穩冷靜，其紳士氣質之舉止與談吐使其於工作場合廣受歡迎。經AA-0706自願解除全部認知干擾，並完成為期██個月之認知復健後，確認其判斷力、記憶完整性與情感反應皆已恢復正常，無認知危害殘留。',
           '值得注意的是，B-0302在認知干擾完全解除、且明確知悉AA-0706本質的前提下，仍於自由意志下接受了對方的追求，並與其建立伴侶關係。經三次獨立訪談與交叉比對確認，此決定並非受任何異常影響所致。',
           '基金會現委請B-0302擔任AA-0706之監護人與看管者。就結果而言，此安排之收容效率遠優於任何既有的物理性收容方案。'
+        ]},
+
+        { h: '危險互動紀錄' },
+        { p: [
+          '紀錄顯示，當B-0302在場時，AA-0706之認知輻射讀數平均下降 87%；反之，當B-0302離開觀測範圍超過48小時，讀數即開始緩慢回升。本現象已列為監護制度之核心依據。',
+          '另註記一項未解現象：B-0302本人對AA-0706之情緒反應，同樣會反向影響AA-0706之穩定性。此為基金會首次記錄到「收容對象與看管者互為收容條件」之案例。'
         ]},
 
         { h: '附錄 B-0302.1（████.██.██ 更新）' },
@@ -1698,8 +2067,168 @@
           ['綾里博士', '@成步堂 回來基金會一趟，我們還是得聊一下。']
         ]}
       ]
+    },
+
+    '1225': {
+      code: 'AA-0706-1225',
+      realName: '法庭收容失效事件',
+      nameColor: '#ffb020',
+      level: 4,
+      kind: '事件報告 / INCIDENT REPORT',
+      sections: [
+        { rows: [
+          ['事件編號', 'AA-0706-1225'],
+          ['事件等級', '收容失效（未造成損害）'],
+          ['發生地點', '██地方法院　第２法庭'],
+          ['持續時間', '6 小時 12 分'],
+          ['涉及項目', 'AA-0706 / B-0302'],
+          ['現場指揮', '綾里博士']
+        ]},
+
+        { h: '事件摘要' },
+        { p: [
+          '████年██月25日，AA-0706在未經任何授權、亦未通報基金會之情況下，自行於現實世界完全實體化，並以「辯護律師」身分出現於公開法庭。此為本項目首次在脫離夢境媒介的條件下維持長時間實體化，構成正式之收容失效事件。',
+          '事件起因為B-0302遭指控涉入一起命案並被收押。AA-0706於獲知該消息後約四十分鐘內完成實體化，其速度遠超既有模型之預測值。',
+          '外勤隊原訂於首次休庭時實施回收，惟現場觀測結果顯示：AA-0706全程未進行任何幸福感攝取行為，未對法庭內任一人員施加認知修改，亦未擴散任何認知危害。基於上述觀測，現場指揮官裁定中止回收，改採持續監視。'
+        ]},
+
+        { h: '事件經過（節錄自現場觀測紀錄）' },
+        { p: [
+          '一〇時〇四分　AA-0706進入法庭，形態穩定，未檢出認知輻射異常。',
+          '一二時三八分　AA-0706找出證人證述的邏輯謬誤、提出物證，指出檢方所主張之矛盾。觀測員註記：該推論過程完全依循人類邏輯，未使用任何記憶讀取能力。',
+          '一四時一一分　B-0302於休息室表示「對不起，成步堂。讓你的努力白費了。」　AA-0706回應內容未被完整收音，僅錄得末段：「……我會證明……。」',
+          '一六時一六分　判決結果宣告，B-0302無罪。',
+          '一六時二二分　AA-0706實體化狀態仍未衰減。認知輻射讀數為 0.00。'
+        ]},
+
+        { h: '分析與結論' },
+        { p: [
+          '本事件推翻了基金會對AA-0706之核心假設。原模型認為其實體化強度取決於「認知其存在之人類總數」，故收容方針以資訊封鎖為主。然本事件顯示，AA-0706之實體化可由「單一個體之高強度認知」單獨支撐——換言之，只要B-0302記得他，他就存在。',
+          '此一發現使既有的資訊封鎖策略在戰略上失去意義。督導組據此提出替代方案：與其消滅認知，不如使該認知穩定化。此即後續教化計畫之理論基礎。',
+          '附帶註記：本事件亦為AA-0706首次在「未攝取幸福感」的狀態下維持實體超過六小時。其能量來源迄今未明。綾里研究員於報告末尾手寫補述一行，內容如下：⟦也許他不是在進食，而是在製造。⟧'
+        ]},
+        { note: '［督導組批示：本事件報告解密後，得作為第五級授權之申請依據。第五級授權碼隨附於本頁：⟦0703⟧］' },
+
+        { h: '人員閱覽紀錄' },
+        { logs: [
+          ['綾里博士', '那天他在法庭上的樣子…完全就是個人類。我當下就知道我們成功了。'],
+          ['神乃木博士', '一個怪物跑去當律師，還贏了。我這輩子看過最荒謬的收容報告。乾脆把那些亂打官司的律師收容算了，區區一個成不擋比他們有用多了。'],
+          ['寶月研究員', '請問「我會證明」後面被消音的那段到底是什麼啦！收音設備我修好了為什麼還是聽不到！']
+        ]}
+      ]
+    },
+
+    '0415': {
+      code: 'AA-0706-0415',
+      realName: '訪談紀錄',
+      nameColor: '#ffb020',
+      level: 4,
+      kind: '訪談紀錄 / INTERVIEW LOG',
+      sections: [
+        { rows: [
+          ['文件編號', 'AA-0706-0415'],
+          ['訪談對象', 'B-0302 / AA-0706'],
+          ['訪談者', '綾里博士 / 神乃木博士'],
+          ['執行時間', '教化程序結束後 ██ 日'],
+          ['授權層級', 'LEVEL 4']
+        ]},
+
+        { h: '訪談紀錄一：B-0302（認知復健完成後）' },
+        { p: [
+          '前言：本次訪談旨在確認B-0302於認知干擾完全解除後，其情感反應是否仍受殘留影響。全程由第三方監測人格一致性讀數。'
+        ]},
+        { logs: [
+          ['綾里博士', '你已經知道他是什麼了。也知道那些「童年回憶」從來沒有發生過。'],
+          ['B-0302', '……我知道。'],
+          ['綾里博士', '那我必須問一個很殘酷的問題。你現在對他的感覺，是你自己的嗎？'],
+          ['B-0302', '……我想過這個問題不下一百次。'],
+          ['B-0302', '我甚至查閱了所有關於認知危害的文獻，試圖找出自己判斷力受損的證據。結果是沒有。'],
+          ['綾里博士', '所以？'],
+          ['B-0302', '所以我只能承認——在他把所有東西都還回來、把我從那些不存在的記憶裡放出來之後，我仍然選擇了他。'],
+          ['B-0302', '那些回憶是假的。但之前相處的過程、他在法庭上為我辯護的那六個小時，是真的。'],
+          ['綾里博士', '……記錄下來了。'],
+          ['B-0302', '綾里博士。'],
+          ['B-0302', '請不要把這段寫進他能看到的檔案裡。他會得意整整一年。']
+        ]},
+        { note: '［人格一致性讀數全程穩定於 99.2% 以上。判定：受訪者陳述出於自由意志，無認知干擾殘留。］' },
+
+        { h: '訪談紀錄二：AA-0706（教化程序期間）' },
+        { logs: [
+          ['神乃木博士', '第七十三次了。你到底要我說幾次，人類的感情不是可以用讀取記憶抄來的。'],
+          ['AA-0706', '我沒有抄。我讀到的東西只是告訴我他缺什麼，我照著補上去而已。'],
+          ['神乃木博士', '那叫偽造。'],
+          ['AA-0706', '……我後來也這麼覺得。'],
+          ['神乃木博士', '哦？'],
+          ['AA-0706', '因為每次他相信了，我還是覺得不對勁。他笑的時候我確實吃到了幸福感，但那個味道……是空虛的，我還是好餓。'],
+          ['AA-0706', '……是不是因為是虛假的，我才感到飢餓？我渴望更多，我想要他發自內心的幸福。'],
+          ['AA-0706', '博士，我向你發誓，從今以後，我寧願餓著也不會再這麼做了。綾里博士告訴過我，那些行為是傷害，我會認真學習怎麼愛他的，所以不要把他帶離我身邊，我懇求你們。'],
+          ['神乃木博士', '（記錄員註記：此處神乃木博士停止書寫約 20 秒。）'],
+          ['神乃木博士', '那你想怎麼樣。'],
+          ['AA-0706', '我想讓他認識真正的我，不是我塞給他的那個我。然後堂堂正正地追求他。'],
+          ['AA-0706', '就算他想起來之後會恨我，我也認了。'],
+          ['神乃木博士', '……我去煮咖啡。你坐著別動。']
+        ]},
+        { note: '［神乃木博士於訪談後提交之評估建議：「該項目具備自我修正能力，建議轉入教化程序而非終止程序。」本建議獲督導組採納。］' },
+
+        { h: '人員閱覽紀錄' },
+        { logs: [
+          ['綾里研究員', '我看哭了。誰准你們把這種東西歸檔成「訪談紀錄」的。'],
+          ['寶月研究員', '第二段最後那句…神乃木博士是不是其實也被感動了啊。'],
+          ['神乃木博士', '沒有。咖啡快沒了而已。沒有咖啡怎麼教育那小子呢？']
+        ]}
+      ]
+    },
+
+    '0703': {
+      code: 'AA-0706 ∩ B-0302',
+      realName: '異常關係評估報告',
+      nameColor: '#ff8fa3',
+      level: 4,
+      kind: '特別評估 / ANOMALY ASSESSMENT',
+      grantsLevel: 5,
+      sections: [
+        { rows: [
+          ['評估標的', 'AA-0706 與 B-0302 之關係本身'],
+          ['項目等級', 'Safe（爭議中）'],
+          ['提案人', '綾里研究員'],
+          ['覆核', '綾里博士'],
+          ['授權層級', 'LEVEL 5']
+        ]},
+
+        { h: '提案緣由' },
+        { p: [
+          '本報告源於一項半開玩笑的內部提案：既然AA-0706與B-0302之間存在「單一人物為收容條件」之罕見結構，該關係本身是否應被視為一獨立異常項目？督導組原欲駁回，惟綾里研究員提交之評分卡具備一定分析價值，故予以正式歸檔。'
+        ]},
+
+        { h: '異常等級評分卡' },
+        { logs: [
+          ['自我維持性', '極高。無需外部資源即可持續運作，甚至能在缺乏監督的情況下自行強化。'],
+          ['可預測性', '高。兩者行為模式高度規律，唯一變因為AA-0706之情緒起伏。'],
+          ['收容難度', '低。事實上，本關係為現行收容方案之核心，而非收容標的。'],
+          ['擴散風險', '中。已觀測到Site-██內部人員之情緒受本項目影響，症狀包含不自主微笑、加班意願下降，以及對戀愛諮詢之異常需求。'],
+          ['終止可行性', '不建議。模擬結果顯示，任何形式之強制分離皆將導致AA-0706回退至Keter級。']
+        ]},
+
+        { h: '評估結論' },
+        { p: [
+          '綜合上述，本關係雖具備若干異常特徵，惟其效果全然正向，且為現行收容體系不可或缺之組成部分。建議維持 Safe 等級，並「不採取任何干預措施」。',
+          '另補充一項督導組特別註記：本評估報告之存在本身即屬異常。基金會歷史上從未有過為一段感情建立項目檔案之先例。',
+          '綾里博士於覆核意見欄寫道：⟦收容是一種手段，但真心能使一個怪物成為人類，何樂不為呢？⟧'
+        ]},
+
+        { h: '人員閱覽紀錄' },
+        { logs: [
+          ['神乃木博士', '你們把這種東西歸檔成正式文件，我要向督導組抗議。'],
+          ['綾里研究員', '神乃木博士上週才在茶水間問我他們什麼時候辦婚禮。'],
+          ['神乃木博士', '……刪掉。'],
+          ['成步堂', '所以我現在是 Safe 級對吧？那可以申請同居補助嗎？', true],
+          ['綾里博士', '回覆成步堂　你不是基金會的員工，所以不予核准。司法考試加油吧！相信你一定會成功的，成步堂。']
+        ]}
+      ]
     }
   };
+
+  const FILE_ORDER = ['0706','0302','1225','0415','0703'];
 
   const fileView = document.getElementById('file-view');
   const fvCode = document.getElementById('fv-code');
@@ -1710,7 +2239,75 @@
   const codeInput = document.getElementById('code-input');
   const codeSubmit = document.getElementById('code-submit');
   const codeMsg = document.getElementById('code-msg');
+  const codeIndexEl = document.getElementById('code-index');
+  const codeHintEl = document.getElementById('code-hint');
+  const loginClearanceEl = document.getElementById('login-clearance');
   let morphTimer = null;
+
+  const LEVEL_NAMES = {3:'研究人員', 4:'高級研究員', 5:'督導組'};
+
+  function updateClearanceUI(){
+    const lv = getClearance();
+    const seen = getSeen();
+    const label = 'LEVEL ' + lv + ' / ' + LEVEL_NAMES[lv];
+    if(loginClearanceEl) loginClearanceEl.textContent = label;
+    const lockClearanceEl = document.getElementById('lock-clearance');
+    if(lockClearanceEl) lockClearanceEl.textContent = label;
+    if(codeHintEl){
+      codeHintEl.textContent = '目前權限 LEVEL ' + lv + ' — 輸入四位數檔案編號以調閱紀錄';
+    }
+    if(codeIndexEl){
+      codeIndexEl.innerHTML = '';
+      FILE_ORDER.forEach(key=>{
+        const f = FILES[key];
+        const row = document.createElement('div');
+        row.className = 'ci-row';
+        const left = document.createElement('span');
+        const right = document.createElement('span');
+        const unlocked = lv >= f.level;
+        const wasSeen = seen.indexOf(key) !== -1;
+        if(unlocked){
+          left.textContent = '▸ ' + f.code;
+          left.className = wasSeen ? 'ci-seen' : 'ci-open';
+          right.textContent = wasSeen ? '已閱覽' : '可調閱';
+          right.className = wasSeen ? 'ci-seen' : 'ci-open';
+        } else {
+          left.textContent = '▸ ████████';
+          left.className = 'ci-lock';
+          right.textContent = '需 LEVEL ' + f.level;
+          right.className = 'ci-lock';
+        }
+        row.appendChild(left); row.appendChild(right);
+        codeIndexEl.appendChild(row);
+      });
+    }
+  }
+
+  // Splits ⟦censored⟧ segments out of a string and renders them as click-to-reveal bars.
+  function renderRichText(container, text){
+    const re = /⟦([^⟧]*)⟧/g;
+    let last = 0, m;
+    while((m = re.exec(text)) !== null){
+      if(m.index > last){
+        container.appendChild(document.createTextNode(text.slice(last, m.index)));
+      }
+      const span = document.createElement('span');
+      span.className = 'redact';
+      span.setAttribute('data-mask', '▓'.repeat(Math.max(2, Math.min(m[1].length, 40))));
+      span.textContent = m[1];
+      span.title = '點擊以解除遮蔽';
+      span.onclick = function(){
+        if(span.classList.contains('revealed')) return;
+        span.classList.add('revealed');
+        noiseBurst(0.14, 0.03);
+      };
+      container.appendChild(span);
+      last = re.lastIndex;
+    }
+    if(last < text.length){
+      container.appendChild(document.createTextNode(text.slice(last)));
+    }
+  }
 
   function renderFileBody(file){
     fvBody.innerHTML = '';
@@ -1740,14 +2337,14 @@
         sec.p.forEach(t=>{
           const p = document.createElement('p');
           p.className = 'fv-p';
-          p.textContent = t;
+          renderRichText(p, t);
           fvBody.appendChild(p);
         });
       }
       if(sec.note){
         const n = document.createElement('div');
         n.className = 'fv-note';
-        n.textContent = sec.note;
+        renderRichText(n, sec.note);
         fvBody.appendChild(n);
       }
       if(sec.logs){
@@ -1758,7 +2355,7 @@
           who.className = 'fv-who';
           who.textContent = l[0] + '：';
           d.appendChild(who);
-          d.appendChild(document.createTextNode(l[1]));
+          renderRichText(d, l[1]);
           fvBody.appendChild(d);
         });
       }
@@ -1769,13 +2366,16 @@
     const file = FILES[key];
     if(!file) return;
     renderFileBody(file);
-    fvCode.textContent = file.code;
+    fvCode.textContent = file.code + '　|　' + file.kind;
     fvTitle.textContent = file.code;
     fvTitle.style.color = '';
     fvTitle.classList.remove('morphing');
     fileView.classList.add('active');
     if(fvScroll) fvScroll.scrollTop = 0;
     document.body.style.overflow = 'hidden';
+    noiseBurst(0.35, 0.045);
+    markSeen(key);
+    if(file.grantsLevel) setClearance(file.grantsLevel);
 
     // The containment designation dissolves into the name of a person.
     clearTimeout(morphTimer);
@@ -1794,6 +2394,8 @@
     clearTimeout(morphTimer);
     fileView.classList.remove('active');
     document.body.style.overflow = 'hidden'; // lockdown screen remains locked
+    updateClearanceUI();
+    updateEndingText();
   }
 
   function normaliseDigits(s){
@@ -1810,21 +2412,130 @@
       codeMsg.textContent = '格式錯誤：需為四位數字。';
       return;
     }
-    if(FILES[raw]){
-      codeMsg.className = 'code-msg ok';
-      codeMsg.textContent = '調閱成功，正在解密…';
-      beep(520, 0.1, 'sine', 0.03);
-      codeInput.value = '';
-      setTimeout(()=>{
-        codeMsg.textContent = '';
-        codeMsg.className = 'code-msg';
-        openArchiveFile(raw);
-      }, 650);
-    } else {
+    const file = FILES[raw];
+    if(!file){
       codeMsg.className = 'code-msg';
       codeMsg.textContent = '查無此編號，或該檔案已永久銷毀。';
-      beep(150, 0.2, 'sawtooth', 0.03);
+      alarmBuzz();
+      return;
     }
+    if(getClearance() < file.level){
+      codeMsg.className = 'code-msg';
+      codeMsg.textContent = '權限不足：本檔案需 LEVEL ' + file.level + '。可執行鑑定程序申請提權。';
+      alarmBuzz();
+      showEvidenceOffer();
+      return;
+    }
+    codeMsg.className = 'code-msg ok';
+    codeMsg.textContent = '調閱成功，正在解密…';
+    beep(520, 0.1, 'sine', 0.03);
+    codeInput.value = '';
+    setTimeout(()=>{
+      codeMsg.textContent = '';
+      codeMsg.className = 'code-msg';
+      openArchiveFile(raw);
+    }, 650);
+  }
+
+  // ---- EVIDENCE PUZZLE (LEVEL 3 -> 4) ----
+  const EVIDENCE = {
+    question: '調閱早期收容紀錄後可知，AA-0706 每次接觸皆會依據目標記憶重構身分，使其偽裝幾乎無懈可擊。然而在首次接觸中，仍有一項物品洩漏了破綻。',
+    hint: '提示：時序是判斷認知落差的重點。本案即是從一件不符合時序的物品，發現目標的認知遭到竄改。',
+    items: [
+      '粉色毛衣',
+      '律師徽章',
+      '將軍超人鑰匙圈',
+      'DL-6 事件'
+    ],
+    correct: 2,
+    successNote: '正確。AA-0706 讀取的是目標的記憶，而非目標所處的年代——該節目在目標的小學時期尚未播出。這項時序矛盾是整份紀錄中唯一無法由記憶重構所彌補的破綻。',
+    failNote: '鑑定失敗。該物品在時序上並無矛盾，亦可由記憶重構自然生成。請重新檢視早期接觸紀錄。'
+  };
+
+  const evidenceView = document.getElementById('evidence-view');
+  const evQuestion = document.getElementById('ev-question');
+  const evHint = document.getElementById('ev-hint');
+  const evGrid = document.getElementById('ev-grid');
+  const evMsg = document.getElementById('ev-msg');
+  const evClose = document.getElementById('ev-close');
+  let evidenceBtn = null;
+
+  function showEvidenceOffer(){
+    if(getClearance() >= 4) return;
+    if(evidenceBtn && evidenceBtn.parentNode) return;
+    evidenceBtn = document.createElement('button');
+    evidenceBtn.textContent = '▶ 執行認知污染源鑑定';
+    evidenceBtn.style.marginTop = '12px';
+    evidenceBtn.onclick = openEvidence;
+    codeMsg.parentNode.insertBefore(evidenceBtn, codeIndexEl);
+  }
+
+  function openEvidence(){
+    evQuestion.textContent = EVIDENCE.question;
+    if(evHint) evHint.textContent = EVIDENCE.hint;
+    evGrid.innerHTML = '';
+    evMsg.textContent = '';
+    evMsg.className = 'ev-msg';
+    EVIDENCE.items.forEach((label, i)=>{
+      const b = document.createElement('button');
+      b.className = 'ev-item';
+      const no = document.createElement('span');
+      no.className = 'ev-no';
+      no.textContent = String(i+1).padStart(2,'0');
+      b.appendChild(no);
+      b.appendChild(document.createTextNode(label));
+      b.onclick = ()=>pickEvidence(i, b);
+      evGrid.appendChild(b);
+    });
+    evidenceView.classList.add('active');
+    evidenceView.scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+    noiseBurst(0.2, 0.035);
+  }
+
+  function pickEvidence(i, btn){
+    if(getClearance() >= 4) return;
+    if(i === EVIDENCE.correct){
+      btn.classList.add('right');
+      evMsg.className = 'ev-msg ok';
+      evMsg.textContent = EVIDENCE.successNote;
+      beep(760, 0.12, 'sine', 0.035);
+      setTimeout(()=>beep(1020, 0.18, 'sine', 0.035), 140);
+      setClearance(4);
+      setTimeout(()=>{
+        evMsg.textContent = EVIDENCE.successNote + '　存取權限已提升至 LEVEL 4。';
+        if(evidenceBtn && evidenceBtn.parentNode) evidenceBtn.parentNode.removeChild(evidenceBtn);
+      }, 900);
+    } else {
+      btn.classList.add('wrong');
+      evMsg.className = 'ev-msg';
+      evMsg.textContent = EVIDENCE.failNote;
+      alarmBuzz();
+      setTimeout(()=>btn.classList.remove('wrong'), 600);
+    }
+  }
+
+  function closeEvidence(){
+    evidenceView.classList.remove('active');
+    document.body.style.overflow = 'hidden';
+    updateClearanceUI();
+    updateEndingText();
+  }
+
+  if(evClose) evClose.onclick = closeEvidence;
+
+  // ---- ENDING VARIATIONS ----
+  function updateEndingText(){
+    if(!archivedText) return;
+    const lv = getClearance();
+    const seen = getSeen();
+    let msg = '檔案已緊急封存。依據基金會標準協定，本檔案因涉及活性認知危害，已即刻進行封存處置，所有相關存取權限均已撤銷。';
+    if(lv >= 5 && seen.indexOf('0703') !== -1){
+      msg = '封存程序已中止。督導組覆核結果：本項目之認知危害紀錄係屬歷史文件，現行狀態為 Safe。感謝您完成全部調閱程序——現在您也是「認得他」的人之一，而這一次，這件事是安全的。';
+    } else if(lv >= 4){
+      msg = '檔案已部分解密。您已取得 LEVEL 4 權限，但仍有紀錄未經調閱。督導組建議：在下結論之前，請先讀完那份訪談。';
+    }
+    archivedText.textContent = msg;
   }
 
   if(codeInput){
@@ -2054,11 +2765,61 @@
     const termIdEl = document.getElementById('term-id');
     const clockEl = document.getElementById('sys-clock');
     const bootlogEl = document.getElementById('bootlog');
+    const soundBtn = document.getElementById('sound-toggle');
+
+    // Reflect any clearance carried over from a previous session.
+    updateClearanceUI();
+
+    const resetBtn = document.getElementById('reset-progress');
+    const resetMsg = document.getElementById('reset-msg');
+    if(resetBtn && resetMsg){
+      let armed = false;
+      let armTimer = null;
+      const disarm = ()=>{
+        armed = false;
+        resetBtn.classList.remove('arm');
+        resetBtn.textContent = '▸ 清除本機存取紀錄';
+      };
+      resetBtn.onclick = function(){
+        if(!armed){
+          // Two-step so a stray click can't wipe a full playthrough.
+          armed = true;
+          resetBtn.classList.add('arm');
+          resetBtn.textContent = '▸ 確認清除？再按一次';
+          resetMsg.textContent = '將清除存取層級與已閱覽紀錄，日記內容不受影響。';
+          clearTimeout(armTimer);
+          armTimer = setTimeout(()=>{ disarm(); resetMsg.textContent = ''; }, 5000);
+          return;
+        }
+        clearTimeout(armTimer);
+        store.remove(CLEARANCE_KEY);
+        store.remove(SEEN_KEY);
+        disarm();
+        updateClearanceUI();
+        beep(420, 0.12, 'sine', 0.03);
+        resetMsg.textContent = store.persistent
+          ? '已清除。存取層級回復為 LEVEL 3。'
+          : '已清除（本環境不支援本機儲存，紀錄本就不會保留）。';
+      };
+    }
+
+    if(soundBtn){
+      soundBtn.onclick = function(){
+        soundOn = !soundOn;
+        soundBtn.textContent = soundOn ? '♪ 音效：開' : '♪ 音效：關';
+        if(soundOn){ resumeAudio(); beep(700, 0.08, 'sine', 0.03); }
+      };
+    }
+    // Browsers only allow audio to start from a user gesture.
+    document.addEventListener('pointerdown', resumeAudio, {once:true});
+    document.addEventListener('keydown', resumeAudio, {once:true});
 
     if(termIdEl){
       let id = '';
       for(let i=0;i<4;i++) id += Math.floor(Math.random()*10);
       termIdEl.textContent = 'TRM-' + id;
+      const lockTermId = document.getElementById('lock-term-id');
+      if(lockTermId) lockTermId.textContent = 'TRM-' + id;
     }
 
     if(clockEl){
