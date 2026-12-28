@@ -2,10 +2,11 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>校外教學：安全守護者 RPG</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<meta name="claude:search" content="A Traditional Chinese role-playing game about a class discipline monitor on a school bus trip. The player checks safety equipment, talks with classmates, makes escape decisions and collects achievements. Dark vintage style.">
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap');
         
@@ -23,7 +24,7 @@
             background-color: var(--vintage-bg);
             color: var(--vintage-text);
             overflow: hidden;
-            background-image: url("https://www.transparenttextures.com/patterns/p6.png");
+            
         }
 
         .bg-icon {
@@ -284,9 +285,11 @@
             margin-left: 2px;
         }
         @keyframes blink { 50% { opacity: 0; } }
-    </style>
+    :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html,body{height:100%}
+#ach-btn{margin-bottom:env(safe-area-inset-bottom,0px)}
+</style>
 </head>
-<body class="h-screen flex flex-col">
+<body class="h-full flex flex-col">
 
     <div id="main-menu" class="fixed inset-0 flex flex-col items-center justify-center">
         <i class="fas fa-bus-alt bg-icon text-9xl" style="top: 10%; left: 8%; animation-delay: 0s;"></i>
@@ -896,5 +899,120 @@
             document.getElementById('quest-display').innerText = t;
         }
     </script>
+<!-- ===== 成就系統 ===== -->
+<style>
+#ach-btn{position:fixed;right:12px;bottom:12px;z-index:1100}
+#ach-panel{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;background:rgba(26,23,20,.92);padding:16px}
+#ach-toasts{position:fixed;left:12px;bottom:12px;z-index:1300;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:80vw}
+</style>
+<button id="ach-btn" class="bg-amber-700 hover:bg-amber-600 text-white font-bold px-4 py-2 rounded-full border-2 border-amber-200 shadow-lg text-sm"></button>
+<div id="ach-toasts"></div>
+<div id="ach-panel"><div class="rpg-container p-5 w-full max-w-lg flex flex-col" style="max-height:90vh">
+  <h3 class="text-xl font-bold text-amber-200 mb-3"><i class="fas fa-trophy"></i> 成就手冊 <span id="ach-count"></span></h3>
+  <div id="ach-list" class="overflow-y-auto flex flex-col gap-2"></div>
+  <div class="flex justify-between mt-4">
+    <button id="ach-reset" class="text-xs text-stone-400 underline">清除成就紀錄</button>
+    <button id="ach-close" class="bg-amber-700 text-white px-6 py-2 rounded-full font-bold">關閉</button>
+  </div>
+</div></div>
+<script>
+(() => {
+    const add = (id, name, desc, icon, hidden) => achievementsInfo[id] = { name, desc, icon, hidden };
+    add('report', '風紀上任', '向林老師報到，接下安檢任務。', 'fa-user-shield');
+    add('met_all', '點名完畢', '和車上四位人物都打過照面。', 'fa-users');
+    add('first_check', '初步安檢', '完成第一項安全設備檢查。', 'fa-clipboard-check');
+    add('all_check', '滴水不漏', '完成全部四項安全設備檢查。', 'fa-list-check');
+    add('perfect_quiz', '安全手冊活字典', '四項安檢全部一次答對。', 'fa-book');
+    add('medic', '臨危救護', '親自為林老師檢查並止血。', 'fa-first-aid', true);
+    add('fire_wise', '知所進退', '火勢過大時果斷撤離。', 'fa-fire');
+    add('exit_hammer', '破窗而出', '用車窗擊破器打開生路。', 'fa-hammer', true);
+    add('exit_door', '手動開門', '操作緊急門成功逃生。', 'fa-door-open', true);
+    add('calm_escape', '臨危不亂', '逃生操作一次成功。', 'fa-bolt', true);
+    add('end_perfect', '完美守護者', '達成「完美生存」結局。', 'fa-crown');
+    add('end_close', '劫後餘生', '達成「驚險倖存」結局。', 'fa-life-ring', true);
+    add('end_dead', '血的教訓', '見證「喪生火海」結局。', 'fa-skull', true);
+
+    const KEY = 'bus-rpg-achievements';
+    const $ = id => document.getElementById(id);
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+    saved = saved.filter(id => achievementsInfo[id]);
+    let mistakes = 0, escapeFailed = false;
+
+    const total = () => Object.keys(achievementsInfo).length;
+    function render() {
+        $('ach-btn').innerHTML = `<i class="fas fa-trophy"></i> ${saved.length}/${total()}`;
+        $('ach-count').textContent = `(${saved.length}/${total()})`;
+        $('ach-list').innerHTML = Object.entries(achievementsInfo).map(([id, a]) => {
+            const got = saved.includes(id), secret = !got && a.hidden;
+            return `<div class="flex items-center gap-3 p-3 rounded-lg border ${got ? 'border-amber-500 bg-stone-800' : 'border-stone-700 opacity-50'}">
+                <i class="fas ${got ? a.icon : 'fa-lock'} text-xl text-amber-400 w-8 text-center"></i>
+                <div><div class="font-bold">${secret ? '隱藏成就' : a.name}</div><div class="text-xs text-stone-400">${secret ? '？？？' : a.desc}</div></div></div>`;
+        }).join('');
+    }
+    function unlock(id, silent) {
+        if (saved.includes(id)) return;
+        saved.push(id); playerData.achievements.push(id);
+        try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+        render();
+        if (silent) return;
+        const t = document.createElement('div');
+        t.className = 'bg-stone-900 border-2 border-amber-400 rounded-xl px-4 py-2 shadow-2xl';
+        t.innerHTML = `<div class="text-xs text-amber-400">成就解鎖</div><div class="font-bold"><i class="fas ${achievementsInfo[id].icon}"></i> ${achievementsInfo[id].name}</div>`;
+        $('ach-toasts').appendChild(t);
+        setTimeout(() => t.remove(), 3500);
+    }
+    // 在原有函式執行前後加上成就判定
+    const hook = (name, before, after) => {
+        const original = window[name];
+        window[name] = (...args) => {
+            const state = before && before(...args);
+            const result = original(...args);
+            if (after) after(state, ...args);
+            return result;
+        };
+    };
+    hook('interactNPC', null, () => { if (playerData.metNpcs.length === 4) unlock('met_all'); });
+    hook('updateQuestBasedOnStatus', null, () => {
+        const n = playerData.inventory.length;
+        if (playerData.questStatus === 'check_safety') unlock('report');
+        if (n >= 1) unlock('first_check');
+        if (n === 4) { unlock('all_check'); if (!mistakes) unlock('perfect_quiz'); }
+    });
+    hook('checkAnswer', (key, i) => { if (i !== items[key].questions[playerData.currentItemStep].correct) mistakes++; });
+    hook('showAchievementModal', id => {
+        // 避免沿用上一個知識視窗的後續動作
+        $('modal-close-btn').onclick = closeModal;
+        unlock(id, true);
+    });
+    hook('setDialogue', speaker => { if (speaker === '正確決策') unlock('fire_wise'); });
+    hook('teacherRescueBranch', helper => { if (helper === 'self') unlock('medic'); });
+    hook('escapeAttempt', method => { if (!playerData.inventory.includes(method)) escapeFailed = true; });
+    hook('finalEscapeProcess', (ok, type) => {
+        if (!ok) { escapeFailed = true; return; }
+        unlock(type === 'hammer' ? 'exit_hammer' : 'exit_door');
+        if (!escapeFailed) unlock('calm_escape');
+    });
+    hook('resolveEnding', null, (_, end) => {
+        unlock({ '完美生存': 'end_perfect', '驚險倖存': 'end_close', '喪生火海': 'end_dead' }[end]);
+        const p = document.createElement('p');
+        p.className = 'mt-4 text-amber-300 text-sm';
+        p.textContent = `本輪新解鎖 ${playerData.achievements.length} 個，累計 ${saved.length}/${total()}`;
+        $('game-container').firstElementChild.appendChild(p);
+    });
+
+    $('ach-btn').onclick = () => { render(); $('ach-panel').style.display = 'flex'; };
+    $('ach-close').onclick = () => $('ach-panel').style.display = 'none';
+    let armed = false;
+    $('ach-reset').onclick = e => {
+        if (!armed) { armed = true; e.target.textContent = '再按一次確認清除'; return; }
+        armed = false; e.target.textContent = '清除成就紀錄';
+        saved = []; playerData.achievements = [];
+        try { localStorage.removeItem(KEY); } catch (err) {}
+        render();
+    };
+    render();
+})();
+</script>
 </body>
 </html>
