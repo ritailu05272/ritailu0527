@@ -1,0 +1,3947 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>【巨物犬神狂舒填充計畫】台灣二十四節氣像素跑酷</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* 全局復古像素街機視覺設定 */
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            font-family: 'DotGothic16', 'Noto Sans TC', monospace, sans-serif;
+            background: radial-gradient(circle at 50% 20%, #1e293b 0%, #090d16 80%);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .pixel-title {
+            font-family: 'DotGothic16', 'Noto Sans TC', monospace;
+            text-shadow:
+                3px 3px 0px #000000,
+                -2px -2px 0px #7c2d12,
+                0px 4px 12px rgba(245, 158, 11, 0.45);
+        }
+
+        .pixel-text {
+            font-family: 'DotGothic16', 'Noto Sans TC', monospace;
+            text-shadow: 2px 2px 0px #000000;
+        }
+
+        /* 街機像素雙層邊框盒 */
+        .pixel-box {
+            background: rgba(15, 23, 42, 0.94);
+            border: 3px solid #fbbf24;
+            box-shadow:
+                0 0 0 3px #000000,
+                inset 0 0 0 2px #78350f,
+                0 16px 36px rgba(0, 0, 0, 0.8);
+        }
+
+        /* 像素立體按鈕 */
+        .pixel-btn {
+            font-family: 'DotGothic16', 'Noto Sans TC', monospace;
+            background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+            border: 3px solid #fde68a;
+            box-shadow: 0 5px 0 #450a0a, 0 8px 16px rgba(0, 0, 0, 0.6);
+            text-shadow: 2px 2px 0 #000000;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+            cursor: pointer;
+        }
+
+        .pixel-btn:hover {
+            filter: brightness(1.1);
+        }
+
+        .pixel-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #450a0a, 0 3px 8px rgba(0, 0, 0, 0.6);
+        }
+
+        .pixel-btn-amber {
+            background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+            border-color: #fef3c7;
+            box-shadow: 0 5px 0 #451a03, 0 8px 16px rgba(0, 0, 0, 0.6);
+        }
+
+        .pixel-btn-amber:active {
+            box-shadow: 0 1px 0 #451a03, 0 3px 8px rgba(0, 0, 0, 0.6);
+        }
+
+        .pixel-btn-secondary {
+            background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
+            border-color: #cbd5e1;
+            box-shadow: 0 5px 0 #020617, 0 8px 16px rgba(0, 0, 0, 0.6);
+        }
+
+        .pixel-btn-secondary:active {
+            box-shadow: 0 1px 0 #020617, 0 3px 8px rgba(0, 0, 0, 0.6);
+        }
+
+        /* 畫布保持銳利像素感 */
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            touch-action: none;
+        }
+
+        /* 輕微復古 CRT 掃描線質感 */
+        .crt-scanlines {
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%,
+                rgba(0, 0, 0, 0.14) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        @keyframes pixelFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .animate-pixel-float {
+            animation: pixelFloat 2.6s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .animate-pop {
+            animation: popIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4">
+
+    <!-- 頂部標題與狀態列 -->
+    <header class="w-full max-w-5xl mb-2 sm:mb-3 flex flex-col lg:flex-row items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2 sm:gap-3">
+            <span id="easterEggBadge" class="inline-block w-3.5 h-3.5 sm:w-4 sm:h-4 bg-red-600 border-2 border-white shadow-[2px_2px_0_#000] cursor-pointer transition-transform active:scale-125" title="神秘紅印（連點試試？）"></span>
+            <h1 class="text-lg sm:text-2xl md:text-3xl font-bold text-amber-400 pixel-title tracking-wider">
+                【巨物犬神狂舒填充計畫】
+            </h1>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
+            <div class="bg-amber-950/90 border-2 border-amber-400 rounded-lg px-2.5 py-1 flex items-center gap-1.5 shadow">
+                <span class="text-amber-300">犬神等級:</span>
+                <span id="hudRankLabel" class="text-yellow-200 font-bold">Lv.1 / 20</span>
+            </div>
+            <div class="bg-slate-900/90 border-2 border-slate-600 rounded-lg px-2.5 py-1 flex items-center gap-1.5 shadow">
+                <span class="text-emerald-300">體型:</span>
+                <span id="hudSizeLabel" class="text-white font-bold">精實歐告 (1.0x)</span>
+            </div>
+            <div class="bg-slate-900/90 border-2 border-slate-600 rounded-lg px-2.5 py-1 flex items-center gap-1.5 shadow">
+                <span class="text-pink-300">造型:</span>
+                <span id="hudOutfitLabel" class="text-white font-bold">經典紅項圈</span>
+            </div>
+            <div class="bg-slate-900/90 border-2 border-slate-600 rounded-lg px-2.5 py-1 flex items-center gap-1.5 shadow">
+                <span class="text-amber-300">時段:</span>
+                <span id="hudTimeLabel" class="text-white font-bold">🌤️ 早上</span>
+            </div>
+            <div class="bg-slate-900/90 border-2 border-slate-600 rounded-lg px-2.5 py-1 flex items-center gap-1.5 shadow">
+                <span class="text-sky-300">速度:</span>
+                <span id="hudSpeedLabel" class="text-white font-bold">1.00x</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 遊戲主舞台外框 -->
+    <main class="w-full max-w-5xl relative">
+        <!-- 畫布容器 -->
+        <div id="canvasWrapper" class="relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[68vh] rounded-xl overflow-hidden border-4 border-amber-500 shadow-[0_0_0_4px_#000,0_20px_50px_rgba(0,0,0,0.85)] bg-sky-300">
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- 復古掃描線濾鏡 -->
+            <div class="crt-scanlines absolute inset-0 z-10"></div>
+
+            <!-- 遊戲內即時資訊 HUD -->
+            <div id="inGameHud" class="hidden absolute top-2.5 left-3 right-14 z-20 flex items-start justify-between pointer-events-none transition-opacity duration-300">
+                <!-- 左上：分數、狂舒填充條與 6000 分升等進度 -->
+                <div class="flex flex-col gap-1 bg-black/65 backdrop-blur-[1px] border-2 border-white/30 rounded-lg px-3 py-1.5">
+                    <div class="flex items-baseline gap-2.5">
+                        <span class="text-xs sm:text-sm text-amber-300 pixel-text">SCORE</span>
+                        <span id="hudScore" class="text-lg sm:text-2xl font-bold text-white pixel-text">00000</span>
+                        <span id="hudInGameLevel" class="text-[11px] sm:text-xs bg-amber-500/25 border border-amber-400 text-amber-200 px-1.5 py-0.5 rounded pixel-text">Lv.1</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] sm:text-xs text-red-300 pixel-text">體型填充</span>
+                        <div class="w-20 sm:w-28 h-2.5 bg-slate-900 border border-amber-200 rounded-sm overflow-hidden p-0.5">
+                            <div id="hudFillBar" class="h-full bg-gradient-to-r from-red-500 via-amber-400 to-yellow-300 transition-all duration-150" style="width: 0%;"></div>
+                        </div>
+                        <span id="hudJerkyCount" class="text-[10px] sm:text-xs text-amber-200 pixel-text">0/10</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] sm:text-xs text-cyan-300 pixel-text">升等修煉</span>
+                        <div class="w-20 sm:w-28 h-2 bg-slate-900 border border-cyan-300/70 rounded-sm overflow-hidden">
+                            <div id="hudAscendBar" class="h-full bg-gradient-to-r from-cyan-400 via-sky-300 to-amber-300 transition-all duration-200" style="width: 0%;"></div>
+                        </div>
+                        <span id="hudAscendText" class="text-[10px] text-cyan-200 pixel-text">0/6000</span>
+                    </div>
+                </div>
+
+                <!-- 右上：最高分與二段跳氣力 -->
+                <div class="flex flex-col items-end gap-1 bg-black/60 backdrop-blur-[1px] border-2 border-white/30 rounded-lg px-3 py-2">
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-xs text-slate-300 pixel-text">HI</span>
+                        <span id="hudHighScore" class="text-sm sm:text-lg font-bold text-amber-300 pixel-text">00000</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[11px] text-emerald-300 pixel-text">
+                        <span>跳躍氣力:</span>
+                        <span id="jumpDot1" class="inline-block w-2.5 h-2.5 bg-emerald-400 border border-black rounded-sm"></span>
+                        <span id="jumpDot2" class="inline-block w-2.5 h-2.5 bg-emerald-400 border border-black rounded-sm"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 畫布右上角快速靜音浮動小鈕 -->
+            <button id="btnCanvasMute" class="absolute top-2.5 right-3 z-40 bg-slate-900/80 hover:bg-slate-800 border-2 border-amber-400/80 text-white text-xs sm:text-sm px-2.5 py-1 rounded-lg shadow-md cursor-pointer transition active:scale-95" title="切換音效">
+                <span id="canvasMuteIcon">🔊</span>
+            </button>
+
+            <!-- 場景時段切換橫幅提示 -->
+            <div id="BannerToast" class="pointer-events-none absolute top-16 sm:top-20 left-1/2 -translate-x-1/2 z-20 opacity-0 transition-all duration-500 transform -translate-y-2">
+                <div id="BannerToastInner" class="bg-black/80 border-2 border-amber-400 text-amber-200 px-4 py-1.5 rounded-lg text-sm sm:text-base pixel-text whitespace-nowrap shadow-lg">
+                    🌅 時段切換：黎明稻浪
+                </div>
+            </div>
+
+            <!-- 成就與節氣解鎖專屬浮動通知框 -->
+            <div id="achievementPopup" class="pointer-events-none absolute bottom-3 right-3 z-30 opacity-0 translate-y-4 transition-all duration-300">
+                <div class="bg-slate-950/95 border-2 border-yellow-400 shadow-[0_0_0_2px_#000,0_8px_20px_rgba(0,0,0,0.8)] rounded-xl px-3.5 py-2.5 flex items-center gap-3 max-w-xs">
+                    <div id="achPopupIcon" class="text-2xl bg-amber-500/20 border border-amber-400/60 w-10 h-10 rounded-lg flex items-center justify-center shrink-0">🪷</div>
+                    <div class="text-left">
+                        <div class="text-[10px] text-yellow-300 pixel-text tracking-wider">🏆 獲得成就 & 節氣造型！</div>
+                        <div id="achPopupTitle" class="text-xs sm:text-sm font-bold text-white pixel-text">【夏至】出水芙蓉</div>
+                        <div id="achPopupDesc" class="text-[10px] text-emerald-300">歐告戴上了夏至粉紅荷花冠</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 狀態 1：標題畫面 Overlay (無暗色遮罩，完整呈現緩慢移動的早上台灣稻田背景) -->
+            <div id="titleOverlay" class="absolute inset-0 z-30 flex flex-col items-center justify-start pt-2.5 sm:pt-5 p-3 sm:p-4 pointer-events-none">
+                <div class="pointer-events-auto flex flex-col items-center text-center max-w-lg w-full animate-pixel-float">
+                    <!-- 街機風主標題牌匾 -->
+                    <div class="pixel-box rounded-2xl px-4 py-2.5 sm:px-8 sm:py-4 mb-2.5 sm:mb-3.5 bg-slate-950/80 backdrop-blur-[1px]">
+                        <div class="flex items-center justify-center gap-2 mb-1">
+                            <span class="text-sm sm:text-lg">🐾</span>
+                            <span class="inline-block bg-red-700 text-amber-200 border-2 border-amber-300 px-2.5 py-0.5 rounded text-[10px] sm:text-xs pixel-text">
+                                台灣二十四節氣 ‧ 8-BIT 像素無盡跑酷
+                            </span>
+                            <span class="text-sm sm:text-lg">🪷</span>
+                        </div>
+                        <h2 class="text-xl sm:text-3xl md:text-4xl font-bold text-amber-400 pixel-title tracking-wider leading-tight my-1">
+                            【巨物犬神<br class="sm:hidden">狂舒填充計畫】
+                        </h2>
+                        <div class="mt-1 text-[11px] sm:text-xs text-emerald-300 pixel-text tracking-widest">
+                            FORMOSAN GIANT DOG ‧ 24 SOLAR TERMS
+                        </div>
+                    </div>
+
+                    <!-- 開始與節氣成就按鈕列 -->
+                    <div class="flex flex-wrap items-center justify-center gap-2.5">
+                        <button id="btnTitleStart" class="pixel-btn text-white text-base sm:text-xl px-7 py-2.5 sm:px-9 sm:py-3 rounded-xl font-bold tracking-widest shadow-2xl">
+                            ▶ 開始遊戲
+                        </button>
+                        <button id="btnTitleAchievements" class="pixel-btn-amber pixel-btn text-white text-xs sm:text-base px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl font-bold tracking-wider shadow-xl">
+                            🏆 節氣成就圖鑑
+                        </button>
+                    </div>
+
+                    <!-- 自動存檔狀態條 -->
+                    <div class="mt-2 bg-black/75 border border-amber-400/50 px-3.5 py-1 rounded-lg text-[11px] sm:text-xs text-amber-100 pixel-text flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5">
+                        <span>💾 存檔起跑等級: <strong id="titleSavedLevel" class="text-yellow-300">Lv.1 / 20</strong></span>
+                        <span>｜</span>
+                        <span>HI-SCORE: <strong id="titleHighScore" class="text-amber-300">00000</strong></span>
+                        <span>｜</span>
+                        <span>成就: <strong id="titleAchCount" class="text-emerald-300">0/30</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 狀態 2：遊戲說明小框 (點擊開始遊戲後彈出) -->
+            <div id="instructionOverlay" class="hidden absolute inset-0 z-30 flex items-center justify-center bg-black/45 p-3 sm:p-4">
+                <div class="pixel-box rounded-xl max-w-md w-full p-4 sm:p-5 relative animate-pop">
+                    <button id="btnCloseInstTop" class="absolute top-2.5 right-2.5 w-8 h-8 bg-red-700 hover:bg-red-600 border-2 border-amber-200 text-white rounded-md font-bold text-sm flex items-center justify-center shadow cursor-pointer" title="關閉說明並準備開跑">
+                        ✕
+                    </button>
+
+                    <div class="flex items-center gap-2 mb-2.5 pr-8">
+                        <span class="text-xl">📜</span>
+                        <h3 class="text-base sm:text-xl font-bold text-amber-400 pixel-text">
+                            狂舒填充計畫・行動說明
+                        </h3>
+                    </div>
+
+                    <div class="space-y-2 text-xs sm:text-sm text-slate-100 bg-slate-900/95 border-2 border-slate-700 rounded-lg p-3 mb-3.5 leading-relaxed">
+                        <div class="flex items-start gap-2">
+                            <span class="text-base leading-none mt-0.5">🐾</span>
+                            <div>
+                                <span class="text-emerald-300 font-bold">靈活跳躍與加速：</span>按 <span class="bg-slate-800 border border-slate-500 px-1.5 py-0.5 rounded text-amber-200">空白鍵 / ↑</span> 或點擊跳過石頭（支援<span class="text-yellow-300">長按增高</span>與<span class="text-yellow-300">二段跳</span>），<span class="text-sky-300">遊玩時間越長奔馳速度越快</span>！
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <span class="text-base leading-none mt-0.5">🥩</span>
+                            <div>
+                                <span class="text-red-300 font-bold">體型與升等：</span>每塊肉乾 <span class="text-yellow-300">+100 分</span>，每滿 <span class="text-yellow-300">1000 分</span> 放大體型並切換晝夜；每滿 <span class="text-cyan-300 font-bold">6000 分</span> 完成一輪迴升 1 等（上限 <span class="text-cyan-300">Lv.20</span>，體型變回<span class="text-yellow-300">「精實歐告」</span>）並<span class="text-emerald-300">自動存檔</span>！
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <span class="text-base leading-none mt-0.5">🪷</span>
+                            <div>
+                                <span class="text-pink-300 font-bold">輪迴節氣與神秘彩蛋：</span>每次輪迴僅隨機出現 <span class="text-yellow-300">1～3 種</span> 節氣彩蛋奇景，碰到前裝飾為 <span class="text-amber-300 font-bold">「?」</span> 無法預覽，觸碰解鎖後即可於圖鑑隨時穿戴！
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="btnCloseInstStart" class="pixel-btn-amber pixel-btn text-white text-sm sm:text-base px-6 py-2.5 rounded-lg w-full font-bold tracking-wider">
+                        🐕 關閉說明・歐告準備進場！
+                    </button>
+                    <p class="text-[11px] text-center text-slate-400 mt-1.5">
+                        自動由已存檔最高等級（目前 <span id="instSavedLv" class="text-amber-300">Lv.1</span>）開始挑戰
+                    </p>
+                </div>
+            </div>
+
+            <!-- 狀態 5：遊戲結束結算 Overlay -->
+            <div id="gameOverOverlay" class="hidden absolute inset-0 z-30 flex items-center justify-center bg-black/70 p-4">
+                <div class="pixel-box rounded-xl max-w-md w-full p-4 sm:p-6 text-center animate-pop">
+                    <div class="text-red-400 text-xs sm:text-sm mb-1 pixel-text">MISSION INTERRUPTED ‧ AUTO SAVED</div>
+                    <h2 class="text-xl sm:text-3xl font-bold text-amber-400 pixel-title mb-3">
+                        踢到田埂大石頭啦！
+                    </h2>
+
+                    <div class="grid grid-cols-2 gap-2 text-left bg-slate-900/95 border-2 border-slate-700 rounded-lg p-3 mb-4 text-xs sm:text-sm">
+                        <div class="text-slate-400">本次得分：</div>
+                        <div id="finalScoreText" class="text-right text-amber-300 font-bold text-base">0</div>
+
+                        <div class="text-slate-400">歷史最高：</div>
+                        <div id="finalHighText" class="text-right text-yellow-400 font-bold">0</div>
+
+                        <div class="text-slate-400">自動存檔等級：</div>
+                        <div id="finalSavedLevelText" class="text-right text-cyan-300 font-bold">Lv.1 / 20</div>
+
+                        <div class="text-slate-400">吞食肉乾：</div>
+                        <div id="finalJerkyText" class="text-right text-red-300 font-bold">0 塊</div>
+
+                        <div class="text-slate-400">結束時體型：</div>
+                        <div id="finalSizeText" class="text-right text-emerald-300 font-bold">精實歐告 (1.0x)</div>
+
+                        <div class="text-slate-400">穿戴節氣造型：</div>
+                        <div id="finalOutfitText" class="text-right text-pink-300 font-bold">經典紅項圈</div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <button id="btnRestartGame" class="pixel-btn text-white text-xs sm:text-base px-4 py-2.5 rounded-lg flex-1 font-bold tracking-wider">
+                            ↻ 由存檔等級重戰
+                        </button>
+                        <button id="btnGameOverAch" class="pixel-btn-amber pixel-btn text-white text-xs sm:text-sm px-3.5 py-2.5 rounded-lg font-bold">
+                            🏆 成就
+                        </button>
+                        <button id="btnBackToTitle" class="pixel-btn-secondary pixel-btn text-white text-xs sm:text-sm px-3.5 py-2.5 rounded-lg font-bold">
+                            🏠 標題
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 二十四節氣成就圖鑑 & 造型存檔管理彈窗 -->
+    <div id="achievementModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2.5 sm:p-5">
+        <div class="pixel-box rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col p-3.5 sm:p-6 relative animate-pop">
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b-2 border-amber-500/40">
+                <div>
+                    <h3 class="text-base sm:text-2xl font-bold text-amber-400 pixel-title">
+                        🏆 二十四節氣造型 ‧ 彩蛋成就圖鑑
+                    </h3>
+                    <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5">
+                        自動存檔最高等級：<span id="modalSavedLevel" class="text-yellow-300 font-bold">Lv.1 / 20</span> ｜ 已解鎖成就：<span id="modalAchProgress" class="text-emerald-300 font-bold">0 / 30</span>（未觸碰之彩蛋以「?」隱藏，解鎖後方可預覽造型）
+                    </p>
+                </div>
+                <button id="btnCloseAchModal" class="w-9 h-9 bg-red-700 hover:bg-red-600 border-2 border-amber-200 text-white rounded-lg font-bold text-base flex items-center justify-center cursor-pointer shrink-0">
+                    ✕
+                </button>
+            </div>
+
+            <!-- 歐告造型試衣間：動態像素預覽舞台 -->
+            <div class="mt-2.5 bg-slate-900/95 border-2 border-amber-400/70 rounded-xl p-2.5 sm:p-3.5 flex flex-col sm:flex-row items-center gap-3 shadow-inner">
+                <div class="relative shrink-0 rounded-lg overflow-hidden border-2 border-amber-300 shadow-[0_0_0_2px_#000] bg-sky-900">
+                    <canvas id="outfitPreviewCanvas" width="176" height="108" class="block w-[160px] h-[98px] sm:w-[176px] sm:h-[108px]" style="image-rendering: pixelated;"></canvas>
+                    <button id="btnTogglePreviewPose" class="absolute bottom-1.5 right-1.5 bg-black/75 hover:bg-black/90 text-amber-200 border border-amber-400/80 rounded px-1.5 py-0.5 text-[10px] cursor-pointer pixel-text">
+                        🐾 姿勢：搖尾巴
+                    </button>
+                </div>
+
+                <div class="flex-1 min-w-0 text-center sm:text-left w-full">
+                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                        <span id="previewStatusBadge" class="text-[10px] sm:text-xs px-2 py-0.5 rounded font-bold bg-yellow-400 text-black">
+                            目前穿戴中
+                        </span>
+                        <h4 id="previewOutfitTitle" class="text-sm sm:text-lg font-bold text-amber-300 pixel-text truncate">
+                            🐕 經典紅項圈
+                        </h4>
+                    </div>
+                    <p id="previewOutfitDesc" class="text-xs text-slate-300 mt-1 leading-relaxed">
+                        台灣土狗「歐告」招牌正紅項圈配金鈴鐺，精神抖擻奔馳於稻浪之間！
+                    </p>
+                    <div class="mt-2 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                        <button id="btnEquipPreviewed" class="hidden px-3 py-1 rounded-lg text-xs font-bold border-2 border-yellow-300 bg-amber-600 hover:bg-amber-500 text-white cursor-pointer shadow">
+                            ✨ 立即穿戴此造型
+                        </button>
+                        <button id="btnEquipAuto" class="px-2.5 py-1 rounded-lg border-2 border-emerald-400 bg-emerald-900/70 text-emerald-200 hover:bg-emerald-800 cursor-pointer font-bold text-xs">
+                            🔄 隨背景節氣自動換裝
+                        </button>
+                        <button id="btnEquipNone" class="px-2.5 py-1 rounded-lg border-2 border-slate-500 bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer text-xs">
+                            🐕 原生紅項圈
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分頁切換列 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 my-2.5">
+                <div class="flex items-center gap-2">
+                    <button id="tabBtnSolar" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold border-2 border-amber-400 bg-amber-600 text-white cursor-pointer">
+                        🌾 二十四節氣造型 (24)
+                    </button>
+                    <button id="tabBtnSpecial" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold border-2 border-slate-600 bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
+                        ✨ 秘境彩蛋與神格 (6)
+                    </button>
+                </div>
+                <span id="modalPreviewHint" class="text-[11px] text-amber-200/90 hidden sm:inline">💡 已解鎖卡片可點擊預覽穿戴；未遇見之彩蛋呈現「?」無法預覽</span>
+            </div>
+
+            <!-- 圖鑑捲動網格 -->
+            <div id="achGridContainer" class="flex-1 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+
+            <!-- 底部存檔說明與安全雙擊重置 -->
+            <div class="pt-3 mt-3 border-t-2 border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-slate-400">💾 系統已啟用自動存檔：每次升等、破紀錄或獲得節氣造型皆自動寫入本地紀錄。</span>
+                <button id="btnResetSave" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-red-950 border border-red-500/60 text-red-300 cursor-pointer transition">
+                    🗑️ 重置存檔紀錄
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 畫布外部下方控制列 -->
+    <footer class="w-full max-w-5xl mt-3 sm:mt-4 flex flex-wrap items-center justify-between gap-2 sm:gap-4 px-1">
+        <div class="flex items-center gap-2 sm:gap-3 flex-1 sm:flex-initial">
+            <button id="btnJumpControl" class="pixel-btn-amber pixel-btn text-white px-5 sm:px-8 py-3 rounded-xl text-sm sm:text-base font-bold flex-1 sm:flex-initial flex items-center justify-center gap-2">
+                <span>🐾 跳躍 / 二段跳</span>
+                <span class="hidden sm:inline text-xs bg-black/30 px-2 py-0.5 rounded">[SPACE / ↑]</span>
+            </button>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-2.5">
+            <button id="btnFooterAchievements" class="pixel-btn-amber pixel-btn text-white px-3 sm:px-4 py-3 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5" title="查看二十四節氣造型與成就存檔">
+                <span>🏆</span>
+                <span>節氣成就</span>
+            </button>
+            <button id="btnSoundToggle" class="pixel-btn-secondary pixel-btn text-white px-3 sm:px-4 py-3 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5" title="切換 8-bit 音效">
+                <span id="soundIcon">🔊</span>
+                <span id="soundLabel">音效開</span>
+            </button>
+            <button id="btnQuickRestart" class="pixel-btn text-white px-3 sm:px-4 py-3 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5" title="返回標題畫面">
+                <span>🏠</span>
+                <span>標題</span>
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. Web Audio API 復古 8-Bit 音效合成器
+        // ==========================================
+        class RetroSoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                if (this.enabled) this.init();
+                return this.enabled;
+            }
+
+            playUiConfirm() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    [587.33, 880].forEach((freq, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'square';
+                        const t = now + idx * 0.055;
+                        osc.frequency.setValueAtTime(freq, t);
+                        gain.gain.setValueAtTime(0.11, t);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(t);
+                        osc.stop(t + 0.09);
+                    });
+                } catch (e) {}
+            }
+
+            playCountdownTick(isGo = false) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'square';
+                    if (isGo) {
+                        osc.frequency.setValueAtTime(880, now);
+                        osc.frequency.setValueAtTime(1174.66, now + 0.07);
+                        gain.gain.setValueAtTime(0.16, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.29);
+                    } else {
+                        osc.frequency.setValueAtTime(440, now);
+                        gain.gain.setValueAtTime(0.13, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.13);
+                    }
+                } catch (e) {}
+            }
+
+            playTailBell() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(1567.98, now);
+                    osc.frequency.exponentialRampToValueAtTime(2093.0, now + 0.05);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.065);
+                } catch (e) {}
+            }
+
+            playJump(isDouble = false) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'square';
+                    const startFreq = isDouble ? 360 : 230;
+                    const endFreq = isDouble ? 760 : 540;
+                    osc.frequency.setValueAtTime(startFreq, now);
+                    osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.13);
+                    gain.gain.setValueAtTime(0.13, now);
+                    gain.gain.exponentialRampToValueAtTime(0.005, now + 0.14);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.15);
+                } catch (e) {}
+            }
+
+            playJerky() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    [587.33, 880, 1174.66].forEach((freq, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        const start = now + idx * 0.045;
+                        osc.frequency.setValueAtTime(freq, start);
+                        gain.gain.setValueAtTime(0.16, start);
+                        gain.gain.exponentialRampToValueAtTime(0.008, start + 0.09);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(start);
+                        osc.stop(start + 0.1);
+                    });
+                } catch (e) {}
+            }
+
+            playGrowLevelUp() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const notes = [392.0, 493.88, 587.33, 783.99, 987.77, 1174.66];
+                    notes.forEach((freq, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'square';
+                        const t = now + idx * 0.065;
+                        const dur = idx === notes.length - 1 ? 0.28 : 0.08;
+                        osc.frequency.setValueAtTime(freq, t);
+                        gain.gain.setValueAtTime(0.14, t);
+                        gain.gain.exponentialRampToValueAtTime(0.005, t + dur);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(t);
+                        osc.stop(t + dur + 0.01);
+                    });
+                } catch (e) {}
+            }
+
+            playHeavyStomp(level) {
+                if (!this.enabled || level < 1) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(110, now);
+                    osc.frequency.exponentialRampToValueAtTime(34, now + 0.14);
+                    const vol = Math.min(0.26, 0.08 + level * 0.03);
+                    gain.gain.setValueAtTime(vol, now);
+                    gain.gain.exponentialRampToValueAtTime(0.005, now + 0.15);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.16);
+                } catch (e) {}
+            }
+
+            playHitRock() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(170, now);
+                    osc.frequency.linearRampToValueAtTime(48, now + 0.34);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.005, now + 0.36);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.37);
+
+                    const bufferSize = Math.floor(this.ctx.sampleRate * 0.18);
+                    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.4));
+                    }
+                    const noise = this.ctx.createBufferSource();
+                    const noiseGain = this.ctx.createGain();
+                    noise.buffer = buffer;
+                    noiseGain.gain.setValueAtTime(0.16, now);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+                    noise.connect(noiseGain);
+                    noiseGain.connect(this.ctx.destination);
+                    noise.start(now);
+                } catch (e) {}
+            }
+
+            playAscensionLevelUp() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093.0];
+                    notes.forEach((freq, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = idx % 2 === 0 ? 'triangle' : 'square';
+                        const t = now + idx * 0.06;
+                        const dur = idx === notes.length - 1 ? 0.42 : 0.11;
+                        osc.frequency.setValueAtTime(freq, t);
+                        gain.gain.setValueAtTime(0.15, t);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(t);
+                        osc.stop(t + dur + 0.01);
+                    });
+                } catch (e) {}
+            }
+
+            playAchievementUnlock() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const notes = [659.25, 880.0, 1174.66, 1760.0];
+                    notes.forEach((freq, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        const t = now + idx * 0.055;
+                        osc.frequency.setValueAtTime(freq, t);
+                        gain.gain.setValueAtTime(0.14, t);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(t);
+                        osc.stop(t + 0.23);
+                    });
+                } catch (e) {}
+            }
+        }
+
+        const sound = new RetroSoundEngine();
+
+        // ==========================================
+        // 2. 六段晝夜時段場景配色定義
+        // ==========================================
+        const TIME_PHASES = [
+            {
+                key: 'dawn',
+                name: '黎明',
+                icon: '🌅',
+                banner: '🌅 場景切換：黎明破曉稻浪',
+                skyTop: [46, 34, 82],
+                skyBottom: [244, 132, 95],
+                sunColor: '#fda4af',
+                sunPos: { xRatio: 0.16, yRatio: 0.50 },
+                isMoon: false,
+                starAlpha: 0.3,
+                cloudColor: 'rgba(253, 186, 116, 0.55)',
+                mountainFar: [76, 58, 105],
+                mountainNear: [52, 73, 88],
+                paddyBack: [74, 124, 68],
+                paddyFront: [98, 152, 72],
+                stalkTip: [190, 212, 102],
+                dirtTop: [108, 78, 55],
+                dirtBottom: [68, 46, 32],
+                windowLit: true,
+                fireflies: false
+            },
+            {
+                key: 'morning',
+                name: '早上',
+                icon: '🌤️',
+                banner: '🌤️ 場景切換：朝氣早晨田野',
+                skyTop: [56, 189, 248],
+                skyBottom: [186, 230, 253],
+                sunColor: '#fef08a',
+                sunPos: { xRatio: 0.32, yRatio: 0.27 },
+                isMoon: false,
+                starAlpha: 0,
+                cloudColor: 'rgba(255, 255, 255, 0.88)',
+                mountainFar: [96, 150, 186],
+                mountainNear: [63, 124, 112],
+                paddyBack: [77, 158, 62],
+                paddyFront: [108, 194, 74],
+                stalkTip: [217, 249, 157],
+                dirtTop: [133, 94, 62],
+                dirtBottom: [87, 58, 38],
+                windowLit: false,
+                fireflies: false
+            },
+            {
+                key: 'noon',
+                name: '中午',
+                icon: '☀️',
+                banner: '☀️ 場景切換：烈日正午金稻',
+                skyTop: [2, 132, 199],
+                skyBottom: [125, 211, 252],
+                sunColor: '#ffffff',
+                sunPos: { xRatio: 0.52, yRatio: 0.14 },
+                isMoon: false,
+                starAlpha: 0,
+                cloudColor: 'rgba(255, 255, 255, 0.94)',
+                mountainFar: [75, 138, 178],
+                mountainNear: [54, 118, 92],
+                paddyBack: [101, 163, 13],
+                paddyFront: [132, 204, 22],
+                stalkTip: [253, 224, 71],
+                dirtTop: [148, 104, 68],
+                dirtBottom: [96, 64, 40],
+                windowLit: false,
+                fireflies: false
+            },
+            {
+                key: 'afternoon',
+                name: '下午',
+                icon: '⛅',
+                banner: '⛅ 場景切換：暖陽午後微風',
+                skyTop: [59, 130, 206],
+                skyBottom: [253, 224, 155],
+                sunColor: '#fde047',
+                sunPos: { xRatio: 0.70, yRatio: 0.25 },
+                isMoon: false,
+                starAlpha: 0,
+                cloudColor: 'rgba(254, 243, 199, 0.85)',
+                mountainFar: [110, 132, 152],
+                mountainNear: [82, 112, 86],
+                paddyBack: [138, 154, 34],
+                paddyFront: [176, 184, 42],
+                stalkTip: [250, 204, 21],
+                dirtTop: [136, 92, 58],
+                dirtBottom: [84, 54, 34],
+                windowLit: false,
+                fireflies: false
+            },
+            {
+                key: 'dusk',
+                name: '傍晚',
+                icon: '🌇',
+                banner: '🌇 場景切換：火燒雲晚霞稻田',
+                skyTop: [88, 28, 88],
+                skyBottom: [249, 115, 22],
+                sunColor: '#fb7185',
+                sunPos: { xRatio: 0.84, yRatio: 0.48 },
+                isMoon: false,
+                starAlpha: 0.28,
+                cloudColor: 'rgba(251, 146, 60, 0.65)',
+                mountainFar: [88, 46, 82],
+                mountainNear: [58, 42, 62],
+                paddyBack: [112, 92, 36],
+                paddyFront: [146, 114, 38],
+                stalkTip: [251, 191, 36],
+                dirtTop: [96, 60, 44],
+                dirtBottom: [56, 34, 26],
+                windowLit: true,
+                fireflies: true
+            },
+            {
+                key: 'night',
+                name: '晚上',
+                icon: '🌙',
+                banner: '🌙 場景切換：星夜螢火蟲稻浪',
+                skyTop: [9, 14, 36],
+                skyBottom: [30, 41, 82],
+                sunColor: '#fef9c3',
+                sunPos: { xRatio: 0.78, yRatio: 0.20 },
+                isMoon: true,
+                starAlpha: 0.95,
+                cloudColor: 'rgba(71, 85, 119, 0.38)',
+                mountainFar: [22, 32, 62],
+                mountainNear: [16, 38, 48],
+                paddyBack: [24, 62, 52],
+                paddyFront: [34, 84, 64],
+                stalkTip: [110, 168, 124],
+                dirtTop: [54, 42, 38],
+                dirtBottom: [28, 22, 22],
+                windowLit: true,
+                fireflies: true
+            }
+        ];
+
+        // 犬神每輪 6000 分內的六段體型階段稱號表
+        const DOG_TITLES = [
+            '精實歐告',       // 0 ~ 900 (1.0x)
+            '壯碩田野犬',     // 1000 ~ 1900 (1.3x)
+            '巨型稻浪犬',     // 2000 ~ 2900 (1.6x)
+            '鎮村巨犬神',     // 3000 ~ 3900 (1.9x)
+            '破山黑虎神',     // 4000 ~ 4900 (2.2x)
+            '遮天狂舒犬神'    // 5000 ~ 5900 (2.5x) -> 滿6000分升1等並重返精實歐告！
+        ];
+
+        const MAX_DOG_LEVEL = 20;
+
+        // ==========================================
+        // 3. 二十四節氣背景風物、狗狗造型變化與彩蛋成就定義
+        // ==========================================
+        const SOLAR_TERMS = [
+            // 春季 (6)
+            { id: 'lichun', name: '立春', season: '春', icon: '🌸', title: '春櫻初綻', outfitName: '立春粉櫻花簪', desc: '經過背景迎春櫻花樹，歐告戴上粉櫻花簪', propType: 'tree_pink', mainColor: '#f472b6', subColor: '#fbcfe8' },
+            { id: 'yushui', name: '雨水', season: '春', icon: '🎋', title: '春筍破土', outfitName: '雨水嫩竹葉冠', desc: '經過春雨竹林與嫩筍，歐告戴上翠竹葉冠', propType: 'bamboo', mainColor: '#4ade80', subColor: '#bbf7d0' },
+            { id: 'jingzhe', name: '驚蟄', season: '春', icon: '⚡', title: '春雷桃花', outfitName: '驚蟄雷紋桃花飾', desc: '春雷驚醒大地桃花開，歐告戴上金雷桃花', propType: 'peach_drum', mainColor: '#fb7185', subColor: '#fde047' },
+            { id: 'chunfen', name: '春分', season: '春', icon: '🦋', title: '彩蝶油菜花', outfitName: '春分金蝶伴頂', desc: '經過金黃油菜花田，春蝶停在歐告頭頂', propType: 'flowers_butterfly', mainColor: '#facc15', subColor: '#fef08a' },
+            { id: 'qingming', name: '清明', season: '春', icon: '🌿', title: '柳浪紙鳶', outfitName: '清明翠柳花環', desc: '經過垂柳與春風紙鳶，歐告戴上翠綠柳環', propType: 'willow_kite', mainColor: '#84cc16', subColor: '#d9f99d' },
+            { id: 'guyu', name: '穀雨', season: '春', icon: '🍵', title: '紫藤新茶', outfitName: '穀雨一心二葉茶冠', desc: '經過紫藤花棚與春茶園，歐告頂著甘露嫩茶芽', propType: 'wisteria_tea', mainColor: '#a855f7', subColor: '#4ade80' },
+            // 夏季 (6) — 包含夏至荷花！
+            { id: 'lixia', name: '立夏', season: '夏', icon: '🫐', title: '桑椹紅熟', outfitName: '立夏紫紅桑椹冠', desc: '經過結實纍纍的桑椹樹，歐告戴上紅紫桑椹果飾', propType: 'tree_berry', mainColor: '#9333ea', subColor: '#f43f5e' },
+            { id: 'xiaoman', name: '小滿', season: '夏', icon: '🌾', title: '水車金麥', outfitName: '小滿豐收金麥穗', desc: '經過田間木水車與麥浪，歐告戴上飽滿金麥穗', propType: 'waterwheel', mainColor: '#f59e0b', subColor: '#fde68a' },
+            { id: 'mangzhong', name: '芒種', season: '夏', icon: '👒', title: '稻芒竹斗笠', outfitName: '芒種農夫小斗笠', desc: '經過插秧稻芒田畦，歐告戴上台灣傳統小竹斗笠', propType: 'straw_hat_post', mainColor: '#d97706', subColor: '#fef3c7' },
+            { id: 'xiazhi', name: '夏至', season: '夏', icon: '🪷', title: '出水芙蓉', outfitName: '夏至粉紅荷花冠', desc: '盛夏稻田旁荷花盛開，歐告身上戴上粉紅荷花與碧綠荷葉！', propType: 'lotus_pond', mainColor: '#ec4899', subColor: '#22c55e' },
+            { id: 'xiaoshu', name: '小暑', season: '夏', icon: '🌻', title: '向陽盛夏', outfitName: '小暑太陽花頭飾', desc: '經過金黃向日葵花海，歐告戴上燦爛向日葵', propType: 'sunflower', mainColor: '#eab308', subColor: '#713f12' },
+            { id: 'dashu', name: '大暑', season: '夏', icon: '🍉', title: '消暑西瓜攤', outfitName: '大暑冰涼西瓜帽', desc: '經過田邊大西瓜涼攤，歐告戴上消暑西瓜皮帽', propType: 'watermelon_stall', mainColor: '#16a34a', subColor: '#ef4444' },
+            // 秋季 (6)
+            { id: 'liqiu', name: '立秋', season: '秋', icon: '🍂', title: '一葉知秋', outfitName: '立秋金梧桐葉飾', desc: '經過金褐梧桐樹下，歐告戴上秋風梧桐金葉', propType: 'tree_autumn', mainColor: '#d97706', subColor: '#fbbf24' },
+            { id: 'chushu', name: '處暑', season: '秋', icon: '☀️', title: '曬穀金稻埕', outfitName: '處暑豐收金鈴帶', desc: '經過農家紅磚曬穀埕，歐告披上豐收金稻飾', propType: 'grain_yard', mainColor: '#eab308', subColor: '#fef08a' },
+            { id: 'bailu', name: '白露', season: '秋', icon: '💧', title: '蒹葭白露', outfitName: '白露晶瑩露珠冠', desc: '經過銀白蘆葦叢，歐告頭頂凝結閃耀晨露珠', propType: 'reeds', mainColor: '#38bdf8', subColor: '#e0f2fe' },
+            { id: 'qiufen', name: '秋分', season: '秋', icon: '🌼', title: '金桂飄香', outfitName: '秋分黃金桂花冠', desc: '經過百年飄香桂花樹，歐告戴上細緻金桂花環', propType: 'tree_gold', mainColor: '#facc15', subColor: '#fef9c3' },
+            { id: 'hanlu', name: '寒露', season: '秋', icon: '🍁', title: '楓紅層林', outfitName: '寒露火紅楓葉冠', desc: '經過深秋火紅山楓樹，歐告戴上赤紅楓葉頭飾', propType: 'tree_maple', mainColor: '#dc2626', subColor: '#fca5a5' },
+            { id: 'shuangjiang', name: '霜降', season: '秋', icon: '🍊', title: '好柿成霜', outfitName: '霜降好柿發生頂飾', desc: '經過掛滿紅柿的柿子樹，歐告頭頂圓潤紅柿討吉利', propType: 'tree_persimmon', mainColor: '#ea580c', subColor: '#84cc16' },
+            // 冬季 (6)
+            { id: 'lidong', name: '立冬', season: '冬', icon: '🍲', title: '暖冬甘蔗田', outfitName: '立冬暖紅圍巾飾', desc: '經過紫皮甘蔗田與暖爐，歐告圍上暖呼呼紅金領巾', propType: 'sugarcane_pot', mainColor: '#ef4444', subColor: '#fde047' },
+            { id: 'xiaoxue', name: '小雪', season: '冬', icon: '❄️', title: '銀芒初雪', outfitName: '小雪冰晶雪花飾', desc: '經過山麓銀白芒花石燈，歐告戴上冰藍雪花結晶', propType: 'snow_lantern', mainColor: '#7dd3fc', subColor: '#ffffff' },
+            { id: 'daxue', name: '大雪', season: '冬', icon: '⛄', title: '瑞雪青松', outfitName: '大雪迷你小雪人', desc: '經過覆雪青松與田間雪人，歐告頭頂可愛小雪人', propType: 'snowman_pine', mainColor: '#ffffff', subColor: '#38bdf8' },
+            { id: 'dongzhi', name: '冬至', season: '冬', icon: '🍡', title: '團圓紅白湯圓', outfitName: '冬至紅白湯圓碗', desc: '經過熱氣騰騰的冬至湯圓攤，歐告頭頂紅白小湯圓', propType: 'tangyuan_stall', mainColor: '#f43f5e', subColor: '#ffffff' },
+            { id: 'xiaohan', name: '小寒', season: '冬', icon: '🌺', title: '傲雪寒梅', outfitName: '小寒金蕊臘梅簪', desc: '經過凌寒盛開的臘梅樹，歐告戴上傲雪梅花簪', propType: 'tree_plum', mainColor: '#fde047', subColor: '#f43f5e' },
+            { id: 'dahan', name: '大寒', season: '冬', icon: '🏮', title: '迎春紅燈籠', outfitName: '大寒喜慶小燈籠', desc: '經過歲末迎春紅燈籠牌坊，歐告戴上喜慶春節紅燈籠', propType: 'lantern_arch', mainColor: '#ef4444', subColor: '#facc15' }
+        ];
+
+        const SPECIAL_ACHIEVEMENTS = [
+            { id: 'egg_magpie', name: '寶島瑞鳥・台灣藍鵲', icon: '🐦', desc: '在稻田上空躍起觸碰或點擊飛過的彩蛋「台灣藍鵲」獲得祝福 (+300分)', outfitId: null },
+            { id: 'egg_scarecrow', name: '斗笠稻草人的饋贈', icon: '🌾', desc: '在田間「斗笠稻草人」面前高高躍起致敬，觸發神秘肉乾雨彩蛋', outfitId: null },
+            { id: 'egg_pet_dog', name: '狂舒摸摸頭・墨鏡歐告', icon: '🕶️', desc: '隱藏彩蛋：連點標題左上紅印 5 次，或在開跑倒數搖尾巴時點擊歐告 3 次（解鎖酷炫墨鏡造型）', outfitId: 'secret_sunglasses' },
+            { id: 'rank_lv2', name: '初入神途・凝鍊真身', icon: '⚡', desc: '單局集滿 6000 分升上 Lv.2，體型凝鍊重返「精實歐告」', outfitId: null },
+            { id: 'rank_lv20', name: '二十轉圓滿・無極犬神', icon: '👑', desc: '犬神存檔等級達到最高上限 Lv.20！', outfitId: null },
+            { id: 'all_24_terms', name: '二十四節氣大滿貫', icon: '🌏', desc: '走遍台灣四季稻浪，解鎖全部 24 個節氣造型與成就！', outfitId: null }
+        ];
+
+        // ==========================================
+        // 4. 自動存檔系統 (localStorage)
+        // ==========================================
+        const SAVE_STORAGE_KEY = 'formosan_dog_runner_save_v2';
+
+        const saveData = {
+            maxLevel: 1,
+            highScore: 0,
+            unlockedSolarTerms: [],
+            unlockedSpecials: [],
+            equippedOutfit: 'auto',
+            lastAutoOutfit: null,
+            solarRotationIdx: 9 // 預設首場優先登場 #10「夏至 (荷花)」！
+        };
+
+        function loadGameSave() {
+            try {
+                const legacyHigh = localStorage.getItem('formosan_dog_high_score');
+                if (legacyHigh) {
+                    saveData.highScore = Math.max(saveData.highScore, parseInt(legacyHigh, 10) || 0);
+                }
+                const raw = localStorage.getItem(SAVE_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    saveData.maxLevel = Math.min(MAX_DOG_LEVEL, Math.max(1, parseInt(parsed.maxLevel, 10) || 1));
+                    saveData.highScore = Math.max(saveData.highScore, parseInt(parsed.highScore, 10) || 0);
+                    if (Array.isArray(parsed.unlockedSolarTerms)) saveData.unlockedSolarTerms = parsed.unlockedSolarTerms;
+                    if (Array.isArray(parsed.unlockedSpecials)) {
+                        // 相容舊版名稱並確保未滿 20 級不會提前解鎖滿級成就
+                        saveData.unlockedSpecials = parsed.unlockedSpecials.filter(id => id !== 'rank_lv10');
+                        if (saveData.maxLevel >= MAX_DOG_LEVEL && !saveData.unlockedSpecials.includes('rank_lv20')) {
+                            saveData.unlockedSpecials.push('rank_lv20');
+                        }
+                    }
+                    if (parsed.equippedOutfit) saveData.equippedOutfit = parsed.equippedOutfit;
+                    if (parsed.lastAutoOutfit) saveData.lastAutoOutfit = parsed.lastAutoOutfit;
+                    if (typeof parsed.solarRotationIdx === 'number') {
+                        saveData.solarRotationIdx = parsed.solarRotationIdx % SOLAR_TERMS.length;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function writeGameSave() {
+            try {
+                localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(saveData));
+                localStorage.setItem('formosan_dog_high_score', String(saveData.highScore));
+            } catch (e) {}
+            refreshSaveUI();
+        }
+
+        function resetGameSave() {
+            saveData.maxLevel = 1;
+            saveData.highScore = 0;
+            saveData.unlockedSolarTerms = [];
+            saveData.unlockedSpecials = [];
+            saveData.equippedOutfit = 'auto';
+            saveData.lastAutoOutfit = null;
+            saveData.solarRotationIdx = 9;
+            highScore = 0;
+            dog.currentOutfitId = null;
+            game.dogLevel = 1;
+            writeGameSave();
+            updateHUD();
+        }
+
+        // ==========================================
+        // 5. 黑色台灣土狗（歐告）像素精靈矩陣 (24x20)
+        // ==========================================
+        const DOG_PALETTE = {
+            'K': '#10141d',
+            'D': '#1f2636',
+            'H': '#364156',
+            'E': '#fbbf24',
+            'W': '#ffffff',
+            'N': '#05070b',
+            'R': '#dc2626',
+            'r': '#f87171',
+            'G': '#facc15',
+            'T': '#fb7185'
+        };
+
+        const DOG_RUN_FRAMES = [
+            [
+                ".................KK...KK",
+                ".................KDK.KDK",
+                ".................KDDDDDK",
+                "..KKK............KDDEWDK",
+                ".KDDDK...........KDDDDDK",
+                ".KD..K..........KKDDDDKK",
+                "..KDDK.........KrrRRRRK.",
+                "...KDDK.......KDDDRGGK..",
+                "....KDDKKKKKKKDDDDDDDK..",
+                ".....KDDDDDDDDDDDDDDDK..",
+                ".....KDDHHHHHHHHDDDDDK..",
+                ".....KDDDDDDDDDDDDDDK...",
+                ".....KDDDDK....KDDDDK...",
+                "....KDDK........KDDDK...",
+                "...KDDK..........KDDK...",
+                "..KDDK............KDDK..",
+                ".KDDK..............KDDK.",
+                ".KKK................KKK.",
+                "........................",
+                "........................"
+            ],
+            [
+                ".................KK...KK",
+                ".................KDK.KDK",
+                ".................KDDDDDK",
+                "...KKK...........KDDEWDK",
+                "..KDDDK..........KDDDDDK",
+                "..KD..K.........KKDDDDKK",
+                "...KDDK........KrrRRRRK.",
+                "....KDDK......KDDDRGGK..",
+                "....KDDKKKKKKKDDDDDDDK..",
+                ".....KDDDDDDDDDDDDDDDK..",
+                ".....KDDHHHHHHHHDDDDDK..",
+                "......KDDDDDDDDDDDDDK...",
+                ".......KDDDDK..KDDDDK...",
+                "........KDDK..KDDDK.....",
+                "........KDDK..KDDK......",
+                ".......KDDK....KDDK.....",
+                ".......KKK......KKK.....",
+                "........................",
+                "........................",
+                "........................"
+            ],
+            [
+                ".................KK...KK",
+                ".................KDK.KDK",
+                ".................KDDDDDK",
+                ".KKK.............KDDEWDK",
+                "KDDDK............KDDDDDK",
+                "KD..K...........KKDDDDKK",
+                ".KDDK..........KrrRRRRK.",
+                "..KDDK........KDDDRGGK..",
+                "...KDDKKKKKKKKDDDDDDDK..",
+                "....KDDDDDDDDDDDDDDDDK..",
+                "....KDDDHHHHHHHHDDDDDK..",
+                ".....KDDDDDDDDDDDDDDK...",
+                "......KDDDDK..KDDDDK....",
+                ".......KDDDK..KDDDK.....",
+                "........KDDK.KDDK.......",
+                ".........KDDKKDDK.......",
+                "........KDDK..KDDK......",
+                "........KKK....KKK......",
+                "........................",
+                "........................"
+            ]
+        ];
+
+        const DOG_JUMP_FRAME = [
+            ".................KK...KK",
+            ".................KDK.KDK",
+            ".................KDDDDDK",
+            ".KKK.............KDDEWDK",
+            "KDDDK............KDDDDDK",
+            "KD..K...........KKDDDDKK",
+            ".KDDK..........KrrRRRRKT",
+            "..KDDK........KDDDRGGK..",
+            "...KDDKKKKKKKKDDDDDDDK..",
+            "....KDDDDDDDDDDDDDDDDK..",
+            "....KDDDHHHHHHHHDDDDDK..",
+            ".....KDDDDDDDDDDDDDDK...",
+            "....KDDDDK......KDDDDK..",
+            "...KDDDK..........KDDDK.",
+            "..KDDK..............KDDK",
+            ".KKK.................KKK",
+            "........................",
+            "........................",
+            "........................",
+            "........................"
+        ];
+
+        const DOG_STAND_WAG_FRAMES = [
+            [
+                ".................KK...KK",
+                ".................KDK.KDK",
+                "..KKK............KDDDDDK",
+                ".KDDDK...........KDDEWDK",
+                ".KD..K...........KDDDDDK",
+                "..KDDK..........KKDDDDKK",
+                "...KDDK........KrrRRRRK.",
+                "....KDDK......KDDDRGGK..",
+                "....KDDKKKKKKKDDDDDDDK..",
+                ".....KDDDDDDDDDDDDDDDK..",
+                ".....KDDHHHHHHHHDDDDDK..",
+                ".....KDDDDDDDDDDDDDDK...",
+                "......KDDDK....KDDDK....",
+                "......KDDK......KDDK....",
+                "......KDDK......KDDK....",
+                "......KDDK......KDDK....",
+                "......KDDK......KDDK....",
+                "......KKK.......KKK.....",
+                "........................",
+                "........................"
+            ],
+            [
+                ".................KK...KK",
+                ".................KDK.KDK",
+                ".................KDDDDDK",
+                "....KKK..........KDDEWDK",
+                "...KDDDK.........KDDDDDK",
+                "...KD.K.........KKDDDDKK",
+                "....KDDK.......KrrRRRRKT",
+                "....KDDK......KDDDRGGK..",
+                "....KDDKKKKKKKDDDDDDDK..",
+                ".....KDDDDDDDDDDDDDDDK..",
+                ".....KDDHHHHHHHHDDDDDK..",
+                ".....KDDDDDDDDDDDDDDK...",
+                "......KDDDK....KDDDK....",
+                "......KDDK......KDDK....",
+                "......KDDK......KDDK....",
+                "......KDDK......KDDK....",
+                "......KDDK......KDDK....",
+                "......KKK.......KKK.....",
+                "........................",
+                "........................"
+            ],
+            [
+                ".................KK...KK",
+                ".................KDK.KDK",
+                ".................KDDDDDK",
+                ".................KDDEWDK",
+                ".................KDDDDDK",
+                ".KKK............KKDDDDKK",
+                "KDDDK..........KrrRRRRK.",
+                "KD..KDK.......KDDDRGGK..",
+                ".KDDDDKKKKKKKKDDDDDDDK..",
+                ".....KDDDDDDDDDDDDDDDK..",
+                ".....KDDHHHHHHHHDDDDDK..",
+                ".....KDDDDDDDDDDDDDDK...",
+                "......KDDDK....KDDDK....",
+                "......KDDK......KDDK....",
+                "......KDDK......KDDK....",
+                "......KDDK......KDDK....",
+                "......KDDK......KDDK....",
+                "......KKK.......KKK.....",
+                "........................",
+                "........................"
+            ]
+        ];
+
+        // ==========================================
+        // 6. 畫布與核心遊戲狀態初始化
+        // ==========================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvasWrapper');
+
+        const LOGICAL_HEIGHT = 360;
+        let logicalWidth = 640;
+        const GROUND_Y = 296;
+
+        // UI 元素參照
+        const inGameHud = document.getElementById('inGameHud');
+        const hudScore = document.getElementById('hudScore');
+        const hudHighScore = document.getElementById('hudHighScore');
+        const hudInGameLevel = document.getElementById('hudInGameLevel');
+        const titleHighScore = document.getElementById('titleHighScore');
+        const titleSavedLevel = document.getElementById('titleSavedLevel');
+        const titleAchCount = document.getElementById('titleAchCount');
+        const instSavedLv = document.getElementById('instSavedLv');
+        const hudFillBar = document.getElementById('hudFillBar');
+        const hudJerkyCount = document.getElementById('hudJerkyCount');
+        const hudAscendBar = document.getElementById('hudAscendBar');
+        const hudAscendText = document.getElementById('hudAscendText');
+        const hudRankLabel = document.getElementById('hudRankLabel');
+        const hudOutfitLabel = document.getElementById('hudOutfitLabel');
+        const hudTimeLabel = document.getElementById('hudTimeLabel');
+        const hudSizeLabel = document.getElementById('hudSizeLabel');
+        const hudSpeedLabel = document.getElementById('hudSpeedLabel');
+        const jumpDot1 = document.getElementById('jumpDot1');
+        const jumpDot2 = document.getElementById('jumpDot2');
+        const bannerToast = document.getElementById('BannerToast');
+        const bannerToastInner = document.getElementById('BannerToastInner');
+
+        const achievementPopup = document.getElementById('achievementPopup');
+        const achPopupIcon = document.getElementById('achPopupIcon');
+        const achPopupTitle = document.getElementById('achPopupTitle');
+        const achPopupDesc = document.getElementById('achPopupDesc');
+
+        const titleOverlay = document.getElementById('titleOverlay');
+        const instructionOverlay = document.getElementById('instructionOverlay');
+        const gameOverOverlay = document.getElementById('gameOverOverlay');
+        const achievementModal = document.getElementById('achievementModal');
+        const finalScoreText = document.getElementById('finalScoreText');
+        const finalHighText = document.getElementById('finalHighText');
+        const finalSavedLevelText = document.getElementById('finalSavedLevelText');
+        const finalJerkyText = document.getElementById('finalJerkyText');
+        const finalSizeText = document.getElementById('finalSizeText');
+        const finalOutfitText = document.getElementById('finalOutfitText');
+
+        // 載入自動存檔資料
+        loadGameSave();
+        let highScore = saveData.highScore;
+
+        function getTotalUnlockedCount() {
+            return saveData.unlockedSolarTerms.length + saveData.unlockedSpecials.length;
+        }
+
+        function getOutfitDisplayName(outfitId) {
+            if (!outfitId || outfitId === 'none') return '經典紅項圈';
+            if (outfitId === 'secret_sunglasses') return '🕶️ 狂舒墨鏡';
+            const term = SOLAR_TERMS.find(t => t.id === outfitId);
+            return term ? `${term.icon} ${term.name}・${term.outfitName.replace(term.name, '')}` : '經典紅項圈';
+        }
+
+        function refreshSaveUI() {
+            const totalAch = SOLAR_TERMS.length + SPECIAL_ACHIEVEMENTS.length;
+            const unlocked = getTotalUnlockedCount();
+            hudHighScore.textContent = String(highScore).padStart(5, '0');
+            titleHighScore.textContent = String(highScore).padStart(5, '0');
+            if (titleSavedLevel) titleSavedLevel.textContent = `Lv.${saveData.maxLevel} / ${MAX_DOG_LEVEL}`;
+            if (instSavedLv) instSavedLv.textContent = `Lv.${saveData.maxLevel}`;
+            if (titleAchCount) titleAchCount.textContent = `${unlocked}/${totalAch}`;
+        }
+
+        let achPopupTimeout = null;
+        function showAchievementPopup(icon, title, desc) {
+            achPopupIcon.textContent = icon;
+            achPopupTitle.textContent = title;
+            achPopupDesc.textContent = desc;
+            achievementPopup.classList.remove('opacity-0', 'translate-y-4');
+            achievementPopup.classList.add('opacity-100', 'translate-y-0');
+
+            if (achPopupTimeout) clearTimeout(achPopupTimeout);
+            achPopupTimeout = setTimeout(() => {
+                achievementPopup.classList.remove('opacity-100', 'translate-y-0');
+                achievementPopup.classList.add('opacity-0', 'translate-y-4');
+            }, 3400);
+        }
+
+        let bannerTimeout = null;
+        function showBannerToast(message, borderColorClass = 'border-amber-400') {
+            bannerToastInner.textContent = message;
+            bannerToastInner.className = `bg-black/85 border-2 ${borderColorClass} text-amber-200 px-4 py-1.5 rounded-lg text-xs sm:text-base pixel-text whitespace-nowrap shadow-lg`;
+            bannerToast.classList.remove('opacity-0', '-translate-y-2');
+            bannerToast.classList.add('opacity-100', 'translate-y-0');
+            if (bannerTimeout) clearTimeout(bannerTimeout);
+            bannerTimeout = setTimeout(() => {
+                bannerToast.classList.remove('opacity-100', 'translate-y-0');
+                bannerToast.classList.add('opacity-0', '-translate-y-2');
+            }, 2600);
+        }
+
+        function unlockSolarTermAchievement(term) {
+            const isNew = !saveData.unlockedSolarTerms.includes(term.id);
+            if (isNew) {
+                saveData.unlockedSolarTerms.push(term.id);
+            }
+            saveData.lastAutoOutfit = term.id;
+
+            if (saveData.equippedOutfit === 'auto') {
+                dog.currentOutfitId = term.id;
+            }
+
+            if (isNew) {
+                sound.playAchievementUnlock();
+                showAchievementPopup(term.icon, `獲得成就【${term.name}】${term.title}`, `歐告戴上了「${term.outfitName}」！`);
+                if (saveData.unlockedSolarTerms.length >= SOLAR_TERMS.length) {
+                    unlockSpecialAchievement('all_24_terms');
+                }
+            } else {
+                sound.playTailBell();
+            }
+            writeGameSave();
+            updateHUD();
+        }
+
+        function unlockSpecialAchievement(achId) {
+            if (saveData.unlockedSpecials.includes(achId)) return;
+            const ach = SPECIAL_ACHIEVEMENTS.find(a => a.id === achId);
+            if (!ach) return;
+
+            saveData.unlockedSpecials.push(achId);
+            sound.playAchievementUnlock();
+            showAchievementPopup(ach.icon, `解鎖彩蛋成就【${ach.name}】`, ach.desc);
+            writeGameSave();
+        }
+
+        function lerp(a, b, t) {
+            return a + (b - a) * t;
+        }
+
+        function lerpColorRGB(c1, c2, t) {
+            const r = Math.round(lerp(c1[0], c2[0], t));
+            const g = Math.round(lerp(c1[1], c2[1], t));
+            const b = Math.round(lerp(c1[2], c2[2], t));
+            return `rgb(${r},${g},${b})`;
+        }
+
+        // 遊戲全域狀態物件
+        const game = {
+            state: 'TITLE', // 'TITLE' | 'INSTRUCTION' | 'INTRO_RUN' | 'COUNTDOWN' | 'PLAYING' | 'GAMEOVER'
+            isModalPaused: false,
+            score: 0,
+            jerkyEaten: 0,
+            dogLevel: saveData.maxLevel,
+            bodyStage: 0,
+            thousandMilestones: 0,
+            phaseIndex: 1, // 1 = 早上 (morning)
+            prevPhaseIndex: 1,
+            phaseBlend: 1,
+            elapsedTime: 0,
+            baseSpeed: 235,
+            currentSpeed: 235,
+            speedMultiplier: 1.0,
+            worldDistance: 0,
+            shakeTimer: 0,
+            shakeMagnitude: 0,
+            upgradeFlashTimer: 0,
+            rockSpawnTimer: 1.2,
+            jerkySpawnTimer: 0.7,
+            solarPropSpawnTimer: 8.0,
+            solarCyclePool: [],        // 本次輪迴被抽中的 1~3 種節氣彩蛋清單
+            solarCycleSpawnIndex: 0,   // 本次輪迴已生成的節氣彩蛋數量
+            easterEggSpawnTimer: 11.0,
+            countdownTimer: 0,
+            countdownStep: 3,
+            countdownPopScale: 1.0,
+            introStepSoundTimer: 0,
+            wagBellTimer: 0
+        };
+
+        // 為每次輪迴（開局或每滿 6000 分升等）隨機抽取 1 ~ 3 種節氣彩蛋
+        function rollCycleSolarTermQuota() {
+            const quotaCount = 1 + Math.floor(Math.random() * 3); // 嚴格限制 1 ~ 3 種
+            const lockedTerms = SOLAR_TERMS.filter(t => !saveData.unlockedSolarTerms.includes(t.id));
+            const unlockedTerms = SOLAR_TERMS.filter(t => saveData.unlockedSolarTerms.includes(t.id));
+
+            // 洗牌輔助函式
+            const shuffle = (arr) => {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            };
+
+            // 優先混入尚未遇見的節氣，再補隨機節氣，確保每輪迴不重複且只有 1~3 種
+            const candidates = [...shuffle(lockedTerms), ...shuffle(unlockedTerms)];
+            game.solarCyclePool = candidates.slice(0, quotaCount);
+            game.solarCycleSpawnIndex = 0;
+            game.solarPropSpawnTimer = 7.5 + Math.random() * 5.0;
+        }
+
+        // 主角台灣土狗（歐告）物件與場景陣列宣告
+        const dog = {
+            x: 84,
+            targetStartX: 84,
+            y: GROUND_Y,
+            vy: 0,
+            basePixelSize: 2.5,
+            visible: false,
+            isGrounded: true,
+            jumpsUsed: 0,
+            maxJumps: 2,
+            isHoldingJump: false,
+            jumpHoldTimer: 0,
+            maxJumpHold: 0.18,
+            scaleMultiplier: 1.0,
+            targetScale: 1.0,
+            currentOutfitId: saveData.equippedOutfit === 'auto'
+                ? saveData.lastAutoOutfit
+                : (saveData.equippedOutfit === 'none' ? null : saveData.equippedOutfit),
+            animTimer: 0,
+            animFrameIdx: 0,
+            wagTimer: 0,
+            wagFrameIdx: 0,
+            eatMouthTimer: 0,
+            auraTimer: 0,
+            countdownTapCount: 0
+        };
+
+        let rocks = [];
+        let jerkies = [];
+        let solarSceneries = [];
+        let easterEggs = [];
+        let particles = [];
+        let floatingTexts = [];
+        let stars = [];
+        let clouds = [];
+        let fireflies = [];
+        let riceStalks = [];
+
+        function initEnvironment() {
+            stars = [];
+            for (let i = 0; i < 42; i++) {
+                stars.push({
+                    xRatio: Math.random(),
+                    yRatio: Math.random() * 0.68,
+                    size: Math.random() > 0.7 ? 1.5 : 1,
+                    twinkleOffset: Math.random() * Math.PI * 2
+                });
+            }
+
+            clouds = [];
+            for (let i = 0; i < 6; i++) {
+                clouds.push({
+                    x: i * 135 + Math.random() * 45,
+                    y: 26 + (i % 3) * 24 + Math.random() * 12,
+                    w: 54 + Math.random() * 42,
+                    speedFactor: 0.12 + Math.random() * 0.08
+                });
+            }
+
+            fireflies = [];
+            for (let i = 0; i < 22; i++) {
+                fireflies.push({
+                    x: Math.random() * 760,
+                    y: GROUND_Y - 12 - Math.random() * 78,
+                    phase: Math.random() * Math.PI * 2,
+                    speedX: -15 - Math.random() * 25
+                });
+            }
+
+            riceStalks = [];
+            for (let i = 0; i < 95; i++) {
+                riceStalks.push({
+                    offset: i * 12,
+                    height: 15 + (i % 4) * 3,
+                    layer: i % 2
+                });
+            }
+        }
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            const safeW = Math.max(320, rect.width || 640);
+            const safeH = Math.max(200, rect.height || 360);
+            const aspect = safeW / safeH;
+            logicalWidth = Math.max(460, Math.round(LOGICAL_HEIGHT * aspect));
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(logicalWidth * dpr);
+            canvas.height = Math.round(LOGICAL_HEIGHT * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.imageSmoothingEnabled = false;
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            render();
+        });
+
+        // ==========================================
+        // 7. 遊戲流程狀態切換
+        // ==========================================
+        function enterTitleScreen() {
+            game.state = 'TITLE';
+            game.score = 0;
+            game.jerkyEaten = 0;
+            game.dogLevel = saveData.maxLevel;
+            game.bodyStage = 0;
+            game.thousandMilestones = 0;
+            game.phaseIndex = 1; // 固定「早上」
+            game.prevPhaseIndex = 1;
+            game.phaseBlend = 1;
+            game.speedMultiplier = 1.0;
+            game.shakeTimer = 0;
+            game.upgradeFlashTimer = 0;
+
+            dog.visible = false;
+            dog.scaleMultiplier = 1.0;
+            dog.targetScale = 1.0;
+
+            rocks = [];
+            jerkies = [];
+            solarSceneries = [];
+            easterEggs = [];
+            particles = [];
+            floatingTexts = [];
+
+            refreshSaveUI();
+            titleOverlay.classList.remove('hidden');
+            instructionOverlay.classList.add('hidden');
+            gameOverOverlay.classList.add('hidden');
+            inGameHud.classList.add('hidden');
+            updateHUD();
+        }
+
+        function openInstructionModal() {
+            sound.init();
+            sound.playUiConfirm();
+            game.state = 'INSTRUCTION';
+            refreshSaveUI();
+            titleOverlay.classList.add('hidden');
+            instructionOverlay.classList.remove('hidden');
+        }
+
+        function startIntroSequence() {
+            sound.init();
+            sound.playUiConfirm();
+
+            game.score = 0;
+            game.jerkyEaten = 0;
+            game.dogLevel = saveData.maxLevel;
+            game.bodyStage = 0;
+            game.thousandMilestones = 0;
+            game.phaseIndex = 1;
+            game.prevPhaseIndex = 1;
+            game.phaseBlend = 1;
+
+            game.elapsedTime = 0;
+            game.baseSpeed = 235;
+            game.currentSpeed = 235;
+            game.speedMultiplier = 1.0;
+            game.shakeTimer = 0;
+            game.shakeMagnitude = 0;
+            game.upgradeFlashTimer = 0;
+            game.rockSpawnTimer = 1.0;
+            game.jerkySpawnTimer = 0.45;
+            rollCycleSolarTermQuota();
+            game.easterEggSpawnTimer = 11.5;
+            game.introStepSoundTimer = 0;
+
+            dog.targetStartX = Math.min(96, Math.round(logicalWidth * 0.15));
+            dog.x = -72;
+            dog.y = GROUND_Y;
+            dog.vy = 0;
+            dog.visible = true;
+            dog.isGrounded = true;
+            dog.jumpsUsed = 0;
+            dog.isHoldingJump = false;
+            dog.jumpHoldTimer = 0;
+            dog.scaleMultiplier = 1.0;
+            dog.targetScale = 1.0;
+            dog.currentOutfitId = saveData.equippedOutfit === 'auto'
+                ? saveData.lastAutoOutfit
+                : (saveData.equippedOutfit === 'none' ? null : saveData.equippedOutfit);
+            dog.animTimer = 0;
+            dog.animFrameIdx = 0;
+            dog.wagTimer = 0;
+            dog.wagFrameIdx = 0;
+            dog.eatMouthTimer = 0;
+            dog.auraTimer = 0;
+            dog.countdownTapCount = 0;
+
+            rocks = [];
+            jerkies = [];
+            solarSceneries = [];
+            easterEggs = [];
+            particles = [];
+            floatingTexts = [];
+
+            titleOverlay.classList.add('hidden');
+            instructionOverlay.classList.add('hidden');
+            gameOverOverlay.classList.add('hidden');
+            inGameHud.classList.remove('hidden');
+
+            game.state = 'INTRO_RUN';
+            updateHUD();
+        }
+
+        function startCountdownSequence() {
+            game.state = 'COUNTDOWN';
+            game.countdownStep = 3;
+            game.countdownTimer = 0;
+            game.countdownPopScale = 1.45;
+            game.wagBellTimer = 0.15;
+            dog.wagTimer = 0;
+            dog.wagFrameIdx = 1;
+            sound.playCountdownTick(false);
+        }
+
+        function beginPlayingRun() {
+            game.state = 'PLAYING';
+            showBannerToast(`🐕 Lv.${game.dogLevel} 歐告出擊！每滿 6000 分升等凝鍊真身！`);
+
+            for (let i = 0; i < 10; i++) {
+                particles.push({
+                    x: dog.x + 12,
+                    y: GROUND_Y - 2,
+                    vx: -70 - Math.random() * 90,
+                    vy: -20 - Math.random() * 60,
+                    size: 3 + Math.random() * 3,
+                    color: i % 2 === 0 ? '#fde047' : '#d6b48c',
+                    life: 0.35 + Math.random() * 0.2,
+                    maxLife: 0.55
+                });
+            }
+        }
+
+        // ==========================================
+        // 8. 跳躍物理、障礙生成、計分與升等邏輯
+        // ==========================================
+        function updateJumpDots() {
+            const left = dog.maxJumps - dog.jumpsUsed;
+            jumpDot1.className = `inline-block w-2.5 h-2.5 border border-black rounded-sm ${left >= 1 ? 'bg-emerald-400' : 'bg-slate-700'}`;
+            jumpDot2.className = `inline-block w-2.5 h-2.5 border border-black rounded-sm ${left >= 2 ? 'bg-emerald-400' : 'bg-slate-700'}`;
+        }
+
+        function triggerJumpStart() {
+            if (game.state !== 'PLAYING' || game.isModalPaused) return;
+
+            if (dog.jumpsUsed < dog.maxJumps) {
+                const isDouble = dog.jumpsUsed === 1;
+                dog.jumpsUsed += 1;
+                dog.isGrounded = false;
+                dog.isHoldingJump = true;
+                dog.jumpHoldTimer = 0;
+
+                const scaleBoost = 1 + Math.min(0.18, game.bodyStage * 0.025);
+                dog.vy = (isDouble ? -435 : -465) * scaleBoost;
+                sound.playJump(isDouble);
+                updateJumpDots();
+
+                const dustCount = isDouble ? 10 : 7;
+                for (let i = 0; i < dustCount; i++) {
+                    particles.push({
+                        x: dog.x + 18 + Math.random() * 20,
+                        y: dog.y - 4,
+                        vx: (Math.random() - 0.5) * 120,
+                        vy: isDouble ? (25 + Math.random() * 65) : (-25 - Math.random() * 55),
+                        size: 3 + Math.random() * 3,
+                        color: isDouble ? '#fef08a' : '#c2a383',
+                        life: 0.32 + Math.random() * 0.18,
+                        maxLife: 0.5
+                    });
+                }
+            }
+        }
+
+        function triggerJumpRelease() {
+            dog.isHoldingJump = false;
+        }
+
+        function spawnRock() {
+            const roll = Math.random();
+            let type = 'normal';
+            let w = 28;
+            let h = 26;
+
+            if (roll > 0.68 && game.speedMultiplier > 1.08) {
+                type = 'tall';
+                w = 26;
+                h = 38;
+            } else if (roll > 0.38) {
+                type = 'wide';
+                w = 40;
+                h = 25;
+            }
+
+            rocks.push({
+                x: logicalWidth + 40,
+                y: GROUND_Y,
+                w,
+                h,
+                type
+            });
+        }
+
+        function spawnJerkyPattern() {
+            const patternRoll = Math.random();
+            const startX = logicalWidth + 45;
+
+            if (patternRoll < 0.45) {
+                const count = 2 + Math.floor(Math.random() * 2);
+                const baseHeight = Math.random() > 0.5 ? 26 : 68;
+                for (let i = 0; i < count; i++) {
+                    jerkies.push({
+                        x: startX + i * 44,
+                        baseY: GROUND_Y - baseHeight,
+                        y: GROUND_Y - baseHeight,
+                        w: 24,
+                        h: 18,
+                        bobOffset: i * 0.8
+                    });
+                }
+            } else if (patternRoll < 0.82) {
+                const arcOffsets = [
+                    { dx: 0, dy: 42 },
+                    { dx: 42, dy: 86 },
+                    { dx: 84, dy: 108 },
+                    { dx: 126, dy: 86 },
+                    { dx: 168, dy: 42 }
+                ];
+                arcOffsets.forEach((pt, idx) => {
+                    jerkies.push({
+                        x: startX + pt.dx,
+                        baseY: GROUND_Y - pt.dy,
+                        y: GROUND_Y - pt.dy,
+                        w: 24,
+                        h: 18,
+                        bobOffset: idx * 0.6
+                    });
+                });
+            } else {
+                for (let i = 0; i < 2; i++) {
+                    jerkies.push({
+                        x: startX + i * 48,
+                        baseY: GROUND_Y - 142,
+                        y: GROUND_Y - 142,
+                        w: 24,
+                        h: 18,
+                        bobOffset: i
+                    });
+                }
+            }
+        }
+
+        function spawnSolarTermScenery() {
+            if (game.solarCycleSpawnIndex >= game.solarCyclePool.length) return;
+            const term = game.solarCyclePool[game.solarCycleSpawnIndex];
+            game.solarCycleSpawnIndex += 1;
+
+            solarSceneries.push({
+                x: logicalWidth + 45,
+                y: GROUND_Y,
+                w: 88,
+                term,
+                triggered: false,
+                sparkleTimer: 0
+            });
+        }
+
+        function spawnEasterEggEntity() {
+            const isMagpie = Math.random() < 0.55;
+            if (isMagpie) {
+                easterEggs.push({
+                    type: 'magpie',
+                    x: logicalWidth + 30,
+                    y: GROUND_Y - 108 - Math.random() * 32,
+                    w: 34,
+                    h: 20,
+                    vx: 75,
+                    wingPhase: 0,
+                    triggered: false
+                });
+            } else {
+                easterEggs.push({
+                    type: 'scarecrow',
+                    x: logicalWidth + 35,
+                    y: GROUND_Y,
+                    w: 38,
+                    h: 58,
+                    triggered: false
+                });
+            }
+        }
+
+        function getDogVisualCenter() {
+            const pSize = dog.basePixelSize * dog.scaleMultiplier;
+            return {
+                x: dog.x + 12 * pSize,
+                y: dog.y - 10 * pSize
+            };
+        }
+
+        function addScoreAndCheckMilestones(points) {
+            game.score += points;
+
+            const targetMilestones = Math.floor(game.score / 1000);
+            while (game.thousandMilestones < targetMilestones) {
+                game.thousandMilestones += 1;
+                triggerThousandMilestone(game.thousandMilestones);
+            }
+
+            if (game.score > highScore) {
+                highScore = game.score;
+                saveData.highScore = highScore;
+                writeGameSave();
+            }
+            updateHUD();
+        }
+
+        function collectJerky(jerky) {
+            game.jerkyEaten += 1;
+            dog.eatMouthTimer = 0.25;
+            sound.playJerky();
+
+            for (let i = 0; i < 10; i++) {
+                particles.push({
+                    x: jerky.x + jerky.w / 2,
+                    y: jerky.y - jerky.h / 2,
+                    vx: (Math.random() - 0.5) * 160,
+                    vy: -40 - Math.random() * 110,
+                    size: 3 + Math.random() * 3,
+                    color: i % 2 === 0 ? '#facc15' : '#ef4444',
+                    life: 0.4 + Math.random() * 0.25,
+                    maxLife: 0.65
+                });
+            }
+
+            floatingTexts.push({
+                x: jerky.x,
+                y: jerky.y - 20,
+                text: '+100 肉乾!',
+                color: '#fde047',
+                vy: -55,
+                life: 0.85,
+                maxLife: 0.85,
+                big: false
+            });
+
+            addScoreAndCheckMilestones(100);
+        }
+
+        function triggerThousandMilestone(milestoneCount) {
+            game.prevPhaseIndex = game.phaseIndex;
+            game.phaseIndex = (game.phaseIndex + 1) % TIME_PHASES.length;
+            game.phaseBlend = 0.0;
+
+            const isSixThousandAscension = (milestoneCount % 6 === 0);
+            const dogCenter = getDogVisualCenter();
+            const phaseObj = TIME_PHASES[game.phaseIndex];
+
+            if (isSixThousandAscension) {
+                const prevLv = game.dogLevel;
+                game.dogLevel = Math.min(MAX_DOG_LEVEL, game.dogLevel + 1);
+                game.bodyStage = 0;
+                dog.targetScale = 1.0;
+                // 進入新一輪迴，重新抽取本輪迴可遇見的 1~3 種節氣彩蛋
+                rollCycleSolarTermQuota();
+
+                if (game.dogLevel > saveData.maxLevel) {
+                    saveData.maxLevel = game.dogLevel;
+                }
+                writeGameSave();
+
+                if (game.dogLevel >= 2) unlockSpecialAchievement('rank_lv2');
+                if (game.dogLevel >= MAX_DOG_LEVEL) unlockSpecialAchievement('rank_lv20');
+
+                game.upgradeFlashTimer = 0.85;
+                game.shakeTimer = 0.5;
+                game.shakeMagnitude = 8;
+                sound.playAscensionLevelUp();
+
+                for (let i = 0; i < 40; i++) {
+                    const angle = (Math.PI * 2 * i) / 40;
+                    const spd = 100 + Math.random() * 180;
+                    particles.push({
+                        x: dogCenter.x,
+                        y: dogCenter.y,
+                        vx: Math.cos(angle) * spd,
+                        vy: Math.sin(angle) * spd,
+                        size: 4 + Math.random() * 4,
+                        color: i % 3 === 0 ? '#38bdf8' : (i % 3 === 1 ? '#fde047' : '#ffffff'),
+                        life: 0.75 + Math.random() * 0.35,
+                        maxLife: 1.1
+                    });
+                }
+
+                const lvMsg = prevLv < MAX_DOG_LEVEL
+                    ? `🌟 滿6000分升等 Lv.${game.dogLevel}！重返【精實歐告】💾已存檔`
+                    : `👑 Lv.20 滿級神格凝鍊！重返【精實歐告】真身！`;
+
+                floatingTexts.push({
+                    x: Math.max(120, dog.x + 30),
+                    y: Math.max(68, dog.y - 75),
+                    text: lvMsg,
+                    color: '#38bdf8',
+                    vy: -28,
+                    life: 2.1,
+                    maxLife: 2.1,
+                    big: true
+                });
+
+                showBannerToast(`${lvMsg} ｜ ${phaseObj.icon}${phaseObj.name}`, 'border-cyan-400');
+            } else {
+                game.bodyStage = milestoneCount % 6;
+                dog.targetScale = Number((1.0 + game.bodyStage * 0.30).toFixed(2));
+
+                game.upgradeFlashTimer = 0.65;
+                game.shakeTimer = 0.42;
+                game.shakeMagnitude = 6.5;
+                sound.playGrowLevelUp();
+
+                for (let i = 0; i < 28; i++) {
+                    const angle = (Math.PI * 2 * i) / 28;
+                    const spd = 85 + Math.random() * 150;
+                    particles.push({
+                        x: dogCenter.x,
+                        y: dogCenter.y,
+                        vx: Math.cos(angle) * spd,
+                        vy: Math.sin(angle) * spd,
+                        size: 4 + Math.random() * 3,
+                        color: i % 3 === 0 ? '#ef4444' : (i % 3 === 1 ? '#facc15' : '#ffffff'),
+                        life: 0.6 + Math.random() * 0.3,
+                        maxLife: 0.9
+                    });
+                }
+
+                const titleName = DOG_TITLES[game.bodyStage];
+                floatingTexts.push({
+                    x: Math.max(95, dog.x + 20),
+                    y: Math.max(70, dog.y - 75 * dog.scaleMultiplier),
+                    text: `⚡狂舒填充【${titleName}】(${dog.targetScale.toFixed(1)}x)!`,
+                    color: '#fbbf24',
+                    vy: -32,
+                    life: 1.5,
+                    maxLife: 1.5,
+                    big: true
+                });
+
+                showBannerToast(`${phaseObj.banner} ｜ 體型突破 ${dog.targetScale.toFixed(1)}x！`, 'border-red-400');
+            }
+        }
+
+        function updateHUD() {
+            hudScore.textContent = String(game.score).padStart(5, '0');
+            hudHighScore.textContent = String(highScore).padStart(5, '0');
+            if (hudInGameLevel) hudInGameLevel.textContent = `Lv.${game.dogLevel}`;
+            if (hudRankLabel) hudRankLabel.textContent = `Lv.${game.dogLevel} / ${MAX_DOG_LEVEL}`;
+
+            const jerkyInCycle = Math.floor((game.score % 1000) / 100);
+            hudFillBar.style.width = `${(jerkyInCycle / 10) * 100}%`;
+            hudJerkyCount.textContent = `${jerkyInCycle}/10`;
+
+            const cycle6000 = game.score % 6000;
+            if (hudAscendBar) hudAscendBar.style.width = `${(cycle6000 / 6000) * 100}%`;
+            if (hudAscendText) {
+                hudAscendText.textContent = game.dogLevel >= MAX_DOG_LEVEL
+                    ? `MAX(${cycle6000})`
+                    : `${cycle6000}/6000`;
+            }
+
+            const phase = TIME_PHASES[game.phaseIndex];
+            hudTimeLabel.textContent = `${phase.icon} ${phase.name}`;
+
+            const titleName = DOG_TITLES[game.bodyStage] || DOG_TITLES[0];
+            hudSizeLabel.textContent = `${titleName} (${dog.targetScale.toFixed(1)}x)`;
+            if (hudOutfitLabel) hudOutfitLabel.textContent = getOutfitDisplayName(dog.currentOutfitId);
+            hudSpeedLabel.textContent = `${game.speedMultiplier.toFixed(2)}x`;
+            updateJumpDots();
+        }
+
+        function handleGameOver() {
+            game.state = 'GAMEOVER';
+            game.shakeTimer = 0.45;
+            game.shakeMagnitude = 10;
+            sound.playHitRock();
+
+            if (game.dogLevel > saveData.maxLevel) saveData.maxLevel = game.dogLevel;
+            if (game.score > saveData.highScore) saveData.highScore = game.score;
+            writeGameSave();
+
+            const titleName = DOG_TITLES[game.bodyStage] || DOG_TITLES[0];
+
+            finalScoreText.textContent = `${game.score} 分`;
+            finalHighText.textContent = `${highScore} 分`;
+            if (finalSavedLevelText) finalSavedLevelText.textContent = `Lv.${saveData.maxLevel} / ${MAX_DOG_LEVEL}`;
+            finalJerkyText.textContent = `${game.jerkyEaten} 塊`;
+            finalSizeText.textContent = `${titleName} (${dog.targetScale.toFixed(1)}x)`;
+            if (finalOutfitText) finalOutfitText.textContent = getOutfitDisplayName(dog.currentOutfitId);
+
+            setTimeout(() => {
+                if (game.state === 'GAMEOVER') {
+                    gameOverOverlay.classList.remove('hidden');
+                }
+            }, 420);
+        }
+
+        function rectOverlap(a, b) {
+            return (
+                a.x < b.x + b.w &&
+                a.x + a.w > b.x &&
+                a.y < b.y + b.h &&
+                a.y + a.h > b.y
+            );
+        }
+
+        // ==========================================
+        // 9. 主更新迴圈 update(dt)
+        // ==========================================
+        function update(dt) {
+            if (game.isModalPaused) return;
+
+            if (game.shakeTimer > 0) {
+                game.shakeTimer = Math.max(0, game.shakeTimer - dt);
+            }
+            if (game.upgradeFlashTimer > 0) {
+                game.upgradeFlashTimer = Math.max(0, game.upgradeFlashTimer - dt);
+            }
+
+            // 雲朵與螢火蟲持續動態
+            const cloudDriftSpeed = (game.state === 'TITLE' || game.state === 'INSTRUCTION') ? 45 : (game.state === 'COUNTDOWN' ? 18 : game.currentSpeed * 0.25);
+            clouds.forEach(c => {
+                c.x -= cloudDriftSpeed * c.speedFactor * dt;
+                if (c.x + c.w < -30) {
+                    c.x = logicalWidth + 30 + Math.random() * 60;
+                    c.y = 22 + Math.random() * 65;
+                }
+            });
+
+            fireflies.forEach(f => {
+                f.phase += dt * 4.2;
+                f.x += f.speedX * dt;
+                if (f.x < -10) f.x = logicalWidth + 15;
+            });
+
+            // 更新粒子與飄浮文字
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 260 * dt;
+                p.life -= dt;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy * dt;
+                ft.life -= dt;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+
+            // 狀態 1 & 2：標題與說明彈窗（固定「早上」稻田緩慢向左滾動，無黑狗、無障礙物）
+            if (game.state === 'TITLE' || game.state === 'INSTRUCTION') {
+                game.phaseIndex = 1;
+                game.prevPhaseIndex = 1;
+                game.phaseBlend = 1;
+                game.worldDistance += 72 * dt;
+                return;
+            }
+
+            // 狀態 3：黑狗從左側小跑進場 (INTRO_RUN)
+            if (game.state === 'INTRO_RUN') {
+                game.worldDistance += 48 * dt;
+                const runInSpeed = 195;
+                dog.x += runInSpeed * dt;
+                dog.animTimer += dt * 11;
+                dog.animFrameIdx = Math.floor(dog.animTimer) % 3;
+
+                game.introStepSoundTimer -= dt;
+                if (game.introStepSoundTimer <= 0) {
+                    game.introStepSoundTimer = 0.22;
+                    particles.push({
+                        x: dog.x + 8,
+                        y: GROUND_Y - 2,
+                        vx: -35 - Math.random() * 30,
+                        vy: -15 - Math.random() * 30,
+                        size: 2.5,
+                        color: '#d6b48c',
+                        life: 0.25,
+                        maxLife: 0.25
+                    });
+                }
+
+                if (dog.x >= dog.targetStartX) {
+                    dog.x = dog.targetStartX;
+                    startCountdownSequence();
+                }
+                return;
+            }
+
+            // 狀態 4：停在起跑點開心搖尾巴 + 3-2-1-開跑 倒數 (COUNTDOWN)
+            if (game.state === 'COUNTDOWN') {
+                dog.wagTimer += dt * 13;
+                const wagCycle = [0, 1, 2, 1];
+                dog.wagFrameIdx = wagCycle[Math.floor(dog.wagTimer) % wagCycle.length];
+
+                game.wagBellTimer -= dt;
+                if (game.wagBellTimer <= 0) {
+                    game.wagBellTimer = 0.32;
+                    sound.playTailBell();
+                }
+
+                game.countdownPopScale = lerp(game.countdownPopScale, 1.0, Math.min(1, dt * 10));
+                game.countdownTimer += dt;
+                const stepDuration = game.countdownStep > 0 ? 0.78 : 0.52;
+
+                if (game.countdownTimer >= stepDuration) {
+                    game.countdownTimer = 0;
+                    game.countdownStep -= 1;
+                    game.countdownPopScale = 1.5;
+
+                    if (game.countdownStep > 0) {
+                        sound.playCountdownTick(false);
+                    } else if (game.countdownStep === 0) {
+                        sound.playCountdownTick(true);
+                    } else {
+                        beginPlayingRun();
+                    }
+                }
+                return;
+            }
+
+            if (game.state === 'GAMEOVER') {
+                return;
+            }
+            // 狀態 5：正式飛奔跑酷 (PLAYING) — 遊玩時間越長速度持續越快
+            game.elapsedTime += dt;
+            const timeAccel = game.elapsedTime * 0.022 + Math.pow(game.elapsedTime / 55, 1.28) * 0.32;
+            game.speedMultiplier = Math.min(4.5, 1.0 + timeAccel + game.bodyStage * 0.025 + (game.dogLevel - 1) * 0.012);
+            game.currentSpeed = game.baseSpeed * game.speedMultiplier;
+            game.worldDistance += game.currentSpeed * dt;
+            hudSpeedLabel.textContent = `${game.speedMultiplier.toFixed(2)}x`;
+
+            if (game.phaseBlend < 1) {
+                game.phaseBlend = Math.min(1, game.phaseBlend + dt * 0.85);
+            }
+
+            dog.scaleMultiplier = lerp(dog.scaleMultiplier, dog.targetScale, Math.min(1, dt * 6.5));
+            dog.auraTimer += dt * 7;
+            if (dog.eatMouthTimer > 0) {
+                dog.eatMouthTimer = Math.max(0, dog.eatMouthTimer - dt);
+            }
+
+            // 跳躍與重力物理（支援長按增高）
+            if (!dog.isGrounded) {
+                if (dog.isHoldingJump && dog.jumpHoldTimer < dog.maxJumpHold && dog.vy < 0) {
+                    dog.vy -= 760 * dt;
+                    dog.jumpHoldTimer += dt;
+                }
+                dog.vy += 1520 * dt;
+                dog.y += dog.vy * dt;
+
+                if (dog.y >= GROUND_Y) {
+                    dog.y = GROUND_Y;
+                    dog.vy = 0;
+                    dog.isGrounded = true;
+                    dog.jumpsUsed = 0;
+                    dog.isHoldingJump = false;
+                    updateJumpDots();
+
+                    if (game.bodyStage >= 1) {
+                        const stompPower = Math.min(7, game.bodyStage * 1.35);
+                        game.shakeTimer = 0.14;
+                        game.shakeMagnitude = stompPower;
+                        sound.playHeavyStomp(game.bodyStage);
+
+                        const dogW = 24 * dog.basePixelSize * dog.scaleMultiplier;
+                        for (let i = 0; i < 6 + game.bodyStage; i++) {
+                            particles.push({
+                                x: dog.x + Math.random() * dogW,
+                                y: GROUND_Y - 2,
+                                vx: (Math.random() - 0.5) * 140,
+                                vy: -40 - Math.random() * 90,
+                                size: 3 + Math.random() * 3,
+                                color: i % 2 === 0 ? '#855e3e' : '#6cb33b',
+                                life: 0.35 + Math.random() * 0.2,
+                                maxLife: 0.55
+                            });
+                        }
+                    }
+                }
+            } else {
+                dog.animTimer += dt * (11.5 * Math.sqrt(game.speedMultiplier));
+                dog.animFrameIdx = Math.floor(dog.animTimer) % 3;
+            }
+
+            // 生成石頭、肉乾、二十四節氣景觀（每輪迴限 1~3 種）與彩蛋
+            game.rockSpawnTimer -= dt;
+            if (game.rockSpawnTimer <= 0) {
+                spawnRock();
+                const minGap = Math.max(0.48, 1.32 / Math.sqrt(game.speedMultiplier));
+                const maxGap = Math.max(0.86, 2.15 / Math.sqrt(game.speedMultiplier));
+                game.rockSpawnTimer = minGap + Math.random() * (maxGap - minGap);
+            }
+
+            game.jerkySpawnTimer -= dt;
+            if (game.jerkySpawnTimer <= 0) {
+                spawnJerkyPattern();
+                game.jerkySpawnTimer = 0.72 + Math.random() * 0.68;
+            }
+
+            if (game.solarCycleSpawnIndex < game.solarCyclePool.length) {
+                game.solarPropSpawnTimer -= dt;
+                if (game.solarPropSpawnTimer <= 0) {
+                    spawnSolarTermScenery();
+                    // 將本輪迴剩餘的節氣彩蛋拉開間距
+                    game.solarPropSpawnTimer = 16.0 + Math.random() * 8.0;
+                }
+            }
+
+            game.easterEggSpawnTimer -= dt;
+            if (game.easterEggSpawnTimer <= 0) {
+                spawnEasterEggEntity();
+                game.easterEggSpawnTimer = 16.0 + Math.random() * 8.0;
+            }
+
+            // 更新二十四節氣背景奇景
+            for (let i = solarSceneries.length - 1; i >= 0; i--) {
+                const sc = solarSceneries[i];
+                sc.x -= game.currentSpeed * 0.76 * dt;
+                sc.sparkleTimer += dt * 4;
+
+                if (!sc.triggered && sc.x + sc.w * 0.35 <= dog.x + 28) {
+                    sc.triggered = true;
+                    unlockSolarTermAchievement(sc.term);
+
+                    for (let k = 0; k < 16; k++) {
+                        particles.push({
+                            x: dog.x + 20 + (Math.random() - 0.5) * 45,
+                            y: dog.y - 35 + (Math.random() - 0.5) * 30,
+                            vx: (Math.random() - 0.5) * 110,
+                            vy: -35 - Math.random() * 85,
+                            size: 3 + Math.random() * 3,
+                            color: k % 2 === 0 ? sc.term.mainColor : sc.term.subColor,
+                            life: 0.55 + Math.random() * 0.3,
+                            maxLife: 0.85
+                        });
+                    }
+                    floatingTexts.push({
+                        x: dog.x + 28,
+                        y: dog.y - 52 * dog.scaleMultiplier,
+                        text: `${sc.term.icon} 節氣【${sc.term.name}】造型變化！`,
+                        color: sc.term.subColor,
+                        vy: -36,
+                        life: 1.35,
+                        maxLife: 1.35,
+                        big: true
+                    });
+                }
+
+                if (sc.x + sc.w < -80) {
+                    solarSceneries.splice(i, 1);
+                }
+            }
+
+            // 碰撞箱計算
+            const pSize = dog.basePixelSize * dog.scaleMultiplier;
+            const spriteW = 24 * pSize;
+            const spriteH = 20 * pSize;
+
+            const eatBox = {
+                x: dog.x + spriteW * 0.08,
+                y: dog.y - spriteH * 0.95,
+                w: spriteW * 0.88,
+                h: spriteH * 0.95
+            };
+
+            const hurtBox = {
+                x: dog.x + spriteW * 0.25,
+                y: dog.y - Math.min(spriteH * 0.58, 38),
+                w: Math.min(spriteW * 0.48, 46),
+                h: Math.min(spriteH * 0.52, 34)
+            };
+
+            // 更新秘境彩蛋物件
+            for (let i = easterEggs.length - 1; i >= 0; i--) {
+                const eg = easterEggs[i];
+                if (eg.type === 'magpie') {
+                    eg.x -= (game.currentSpeed * 0.65 + eg.vx) * dt;
+                    eg.wingPhase += dt * 14;
+                    const egBox = { x: eg.x, y: eg.y - eg.h, w: eg.w, h: eg.h + 10 };
+                    if (!eg.triggered && rectOverlap(eatBox, egBox)) {
+                        eg.triggered = true;
+                        triggerMagpieEasterEgg(eg);
+                    }
+                } else if (eg.type === 'scarecrow') {
+                    eg.x -= game.currentSpeed * 0.76 * dt;
+                    if (!eg.triggered && !dog.isGrounded && Math.abs((eg.x + 16) - (dog.x + 20)) < 54) {
+                        eg.triggered = true;
+                        unlockSpecialAchievement('egg_scarecrow');
+                        sound.playAchievementUnlock();
+                        floatingTexts.push({
+                            x: eg.x + 10,
+                            y: eg.y - 68,
+                            text: '🌾 稻草人彩蛋：天降肉乾雨！',
+                            color: '#fde047',
+                            vy: -38,
+                            life: 1.4,
+                            maxLife: 1.4,
+                            big: true
+                        });
+                        for (let b = 0; b < 3; b++) {
+                            jerkies.push({
+                                x: dog.x + 115 + b * 34,
+                                baseY: GROUND_Y - 58 - b * 14,
+                                y: GROUND_Y - 58 - b * 14,
+                                w: 24,
+                                h: 18,
+                                bobOffset: b * 0.7
+                            });
+                        }
+                    }
+                }
+                if (eg.x + eg.w < -70) {
+                    easterEggs.splice(i, 1);
+                }
+            }
+
+            // 更新肉乾並檢測吃肉乾
+            for (let i = jerkies.length - 1; i >= 0; i--) {
+                const jk = jerkies[i];
+                jk.x -= game.currentSpeed * dt;
+                jk.y = jk.baseY + Math.sin(game.elapsedTime * 5.5 + jk.bobOffset) * 4.5;
+
+                const jkBox = { x: jk.x, y: jk.y - jk.h, w: jk.w, h: jk.h };
+                if (rectOverlap(eatBox, jkBox)) {
+                    collectJerky(jk);
+                    jerkies.splice(i, 1);
+                    continue;
+                }
+                if (jk.x + jk.w < -40) {
+                    jerkies.splice(i, 1);
+                }
+            }
+
+            // 更新石頭並檢測碰撞
+            for (let i = rocks.length - 1; i >= 0; i--) {
+                const rk = rocks[i];
+                rk.x -= game.currentSpeed * dt;
+
+                const rkBox = {
+                    x: rk.x + 4,
+                    y: rk.y - rk.h + 4,
+                    w: rk.w - 8,
+                    h: rk.h - 4
+                };
+
+                if (rectOverlap(hurtBox, rkBox)) {
+                    handleGameOver();
+                    return;
+                }
+                if (rk.x + rk.w < -50) {
+                    rocks.splice(i, 1);
+                }
+            }
+        }
+
+        // ==========================================
+        // 10. 像素場景與角色渲染函式 render()
+        // ==========================================
+        function getBlendedPalette() {
+            const pA = TIME_PHASES[game.prevPhaseIndex];
+            const pB = TIME_PHASES[game.phaseIndex];
+            const t = game.phaseBlend;
+
+            return {
+                skyTop: lerpColorRGB(pA.skyTop, pB.skyTop, t),
+                skyBottom: lerpColorRGB(pA.skyBottom, pB.skyBottom, t),
+                mountainFar: lerpColorRGB(pA.mountainFar, pB.mountainFar, t),
+                mountainNear: lerpColorRGB(pA.mountainNear, pB.mountainNear, t),
+                paddyBack: lerpColorRGB(pA.paddyBack, pB.paddyBack, t),
+                paddyFront: lerpColorRGB(pA.paddyFront, pB.paddyFront, t),
+                stalkTip: lerpColorRGB(pA.stalkTip, pB.stalkTip, t),
+                dirtTop: lerpColorRGB(pA.dirtTop, pB.dirtTop, t),
+                dirtBottom: lerpColorRGB(pA.dirtBottom, pB.dirtBottom, t),
+                starAlpha: lerp(pA.starAlpha, pB.starAlpha, t),
+                phase: pB
+            };
+        }
+
+        function render() {
+            const palette = getBlendedPalette();
+            const phase = palette.phase;
+
+            ctx.save();
+
+            // 震動偏移
+            if (game.shakeTimer > 0) {
+                const dx = (Math.random() - 0.5) * game.shakeMagnitude * 2;
+                const dy = (Math.random() - 0.5) * game.shakeMagnitude * 2;
+                ctx.translate(Math.round(dx), Math.round(dy));
+            }
+
+            // 1. 天空漸層與日月星辰
+            drawSkyAndCelestials(palette, phase);
+
+            // 2. 像素雲朵
+            drawClouds(phase);
+
+            // 3. 遠方台灣山脈剪影
+            drawMountains(palette);
+
+            // 4. 台灣紅磚農舍與水泥電線桿
+            drawFarmhouses(phase);
+            drawPowerPoles();
+
+            // 5. 雙層稻田與隨風搖曳稻穗
+            drawRicePaddyFields(palette);
+
+            // 6. 二十四節氣背景奇景與秘境彩蛋
+            solarSceneries.forEach(sc => drawSolarTermScenery(sc));
+            easterEggs.forEach(eg => drawEasterEggEntity(eg));
+
+            // 7. 傍晚與夜晚的稻田螢火蟲
+            if (phase.fireflies) {
+                drawFireflies();
+            }
+
+            // 8. 田埂泥土跑道
+            drawDirtTrack(palette);
+
+            // 9. 炭烤肉乾與田埂大石頭
+            jerkies.forEach(jk => drawPixelJerky(jk));
+            rocks.forEach(rk => drawPixelRock(rk));
+
+            // 10. 紅項圈黑色台灣土狗主角
+            if (dog.visible) {
+                drawFormosanBlackDog();
+            }
+
+            // 11. 粒子與飄浮文字
+            drawParticlesAndTexts();
+
+            // 12. 3-2-1-開跑！像素大字倒數
+            if (game.state === 'COUNTDOWN') {
+                drawCountdownText();
+            }
+
+            // 13. 升等/巨物化閃光濾鏡
+            if (game.upgradeFlashTimer > 0) {
+                ctx.fillStyle = `rgba(254, 240, 138, ${Math.min(0.32, game.upgradeFlashTimer * 0.4)})`;
+                ctx.fillRect(0, 0, logicalWidth, LOGICAL_HEIGHT);
+            }
+
+            ctx.restore();
+        }
+
+        function drawSkyAndCelestials(palette, phase) {
+            const grad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+            grad.addColorStop(0, palette.skyTop);
+            grad.addColorStop(1, palette.skyBottom);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, logicalWidth, GROUND_Y);
+
+            // 星空
+            if (palette.starAlpha > 0.02) {
+                stars.forEach(st => {
+                    const twinkle = 0.55 + 0.45 * Math.sin(performance.now() * 0.003 + st.twinkleOffset);
+                    ctx.fillStyle = `rgba(255, 255, 240, ${palette.starAlpha * twinkle})`;
+                    ctx.fillRect(
+                        Math.floor(st.xRatio * logicalWidth),
+                        Math.floor(st.yRatio * GROUND_Y),
+                        st.size * 2,
+                        st.size * 2
+                    );
+                });
+            }
+
+            // 太陽或月亮
+            const cx = Math.floor(logicalWidth * phase.sunPos.xRatio);
+            const cy = Math.floor(GROUND_Y * phase.sunPos.yRatio);
+            if (phase.isMoon) {
+                ctx.fillStyle = 'rgba(254, 249, 195, 0.16)';
+                ctx.fillRect(cx - 22, cy - 22, 44, 44);
+                ctx.fillStyle = phase.sunColor;
+                ctx.fillRect(cx - 14, cy - 14, 28, 28);
+                ctx.fillStyle = palette.skyTop;
+                ctx.fillRect(cx - 4, cy - 16, 20, 22);
+            } else {
+                ctx.fillStyle = 'rgba(254, 240, 138, 0.22)';
+                ctx.fillRect(cx - 24, cy - 24, 48, 48);
+                ctx.fillStyle = phase.sunColor;
+                ctx.fillRect(cx - 15, cy - 15, 30, 30);
+            }
+        }
+
+        function drawClouds(phase) {
+            ctx.fillStyle = phase.cloudColor;
+            clouds.forEach(c => {
+                const x = Math.floor(c.x);
+                const y = Math.floor(c.y);
+                const w = Math.floor(c.w);
+                ctx.fillRect(x, y, w, 12);
+                ctx.fillRect(x + 10, y - 8, w - 20, 10);
+                ctx.fillRect(x + 18, y - 13, Math.max(12, w - 38), 6);
+            });
+        }
+
+        function drawMountains(palette) {
+            // 遠層中央山脈
+            ctx.fillStyle = palette.mountainFar;
+            const farScroll = Math.floor(game.worldDistance * 0.06);
+            const farStep = 160;
+            for (let gx = -farStep; gx < logicalWidth + farStep * 2; gx += farStep) {
+                const worldIdx = Math.floor((gx + farScroll) / farStep);
+                const drawX = worldIdx * farStep - farScroll;
+                const peakH = 72 + ((Math.abs(worldIdx * 37) % 4) * 16);
+                for (let s = 0; s < peakH; s += 4) {
+                    const halfW = Math.floor((s / peakH) * 105);
+                    ctx.fillRect(drawX + 80 - halfW, GROUND_Y - 58 - peakH + s, halfW * 2, 4);
+                }
+            }
+
+            // 近層丘陵
+            ctx.fillStyle = palette.mountainNear;
+            const nearScroll = Math.floor(game.worldDistance * 0.14);
+            const nearStep = 130;
+            for (let gx = -nearStep; gx < logicalWidth + nearStep * 2; gx += nearStep) {
+                const worldIdx = Math.floor((gx + nearScroll) / nearStep);
+                const drawX = worldIdx * nearStep - nearScroll;
+                const hillH = 38 + ((Math.abs(worldIdx * 23) % 3) * 12);
+                for (let s = 0; s < hillH; s += 4) {
+                    const halfW = Math.floor((s / hillH) * 86);
+                    ctx.fillRect(drawX + 65 - halfW, GROUND_Y - 52 - hillH + s, halfW * 2, 4);
+                }
+            }
+        }
+
+        function drawFarmhouses(phase) {
+            const scroll = Math.floor(game.worldDistance * 0.25);
+            const spacing = 340;
+            const baseLineY = GROUND_Y - 52;
+
+            for (let gx = -spacing; gx < logicalWidth + spacing * 2; gx += spacing) {
+                const idx = Math.floor((gx + scroll) / spacing);
+                const hx = idx * spacing - scroll + 90;
+
+                // 紅磚農舍牆面
+                ctx.fillStyle = '#9a3412';
+                ctx.fillRect(hx, baseLineY - 26, 48, 26);
+                // 傳統斜瓦屋頂
+                ctx.fillStyle = '#451a03';
+                ctx.fillRect(hx - 6, baseLineY - 32, 60, 6);
+                ctx.fillRect(hx, baseLineY - 37, 48, 5);
+                // 木門
+                ctx.fillStyle = '#292524';
+                ctx.fillRect(hx + 20, baseLineY - 16, 10, 16);
+                // 農舍窗戶（黎明、傍晚、晚上亮起暖黃燈光）
+                ctx.fillStyle = phase.windowLit ? '#fde047' : '#bae6fd';
+                ctx.fillRect(hx + 7, baseLineY - 18, 8, 8);
+                ctx.fillRect(hx + 34, baseLineY - 18, 8, 8);
+            }
+        }
+
+        function drawPowerPoles() {
+            const scroll = Math.floor(game.worldDistance * 0.36);
+            const spacing = 220;
+            const baseY = GROUND_Y - 36;
+
+            for (let gx = -spacing; gx < logicalWidth + spacing * 2; gx += spacing) {
+                const idx = Math.floor((gx + scroll) / spacing);
+                const px = idx * spacing - scroll;
+
+                // 水泥電線桿主體
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(px, baseY - 68, 5, 68);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(px, baseY - 68, 2, 68);
+                // 橫擔與礙子
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(px - 7, baseY - 62, 19, 3);
+                ctx.fillRect(px - 5, baseY - 54, 15, 3);
+                // 黃黑反光警示條
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(px, baseY - 18, 5, 3);
+                ctx.fillRect(px, baseY - 12, 5, 3);
+
+                // 連接到下一根電線桿的下垂像素電線
+                ctx.fillStyle = 'rgba(30, 41, 59, 0.7)';
+                for (let s = 0; s < spacing; s += 8) {
+                    const t = s / spacing;
+                    const sag = Math.sin(t * Math.PI) * 9;
+                    ctx.fillRect(px + 2 + s, Math.floor(baseY - 61 + sag), 8, 1.5);
+                }
+            }
+        }
+
+        function drawRicePaddyFields(palette) {
+            const backTop = GROUND_Y - 52;
+            const frontTop = GROUND_Y - 32;
+
+            // 後層稻田底色
+            ctx.fillStyle = palette.paddyBack;
+            ctx.fillRect(0, backTop, logicalWidth, 24);
+
+            // 前層稻田底色
+            ctx.fillStyle = palette.paddyFront;
+            ctx.fillRect(0, frontTop, logicalWidth, 32);
+
+            // 田畦水光橫紋
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+            ctx.fillRect(0, frontTop + 12, logicalWidth, 2);
+
+            // 隨風搖曳的像素稻穗
+            const timeSec = performance.now() * 0.004;
+            const backScroll = game.worldDistance * 0.55;
+            const frontScroll = game.worldDistance * 0.82;
+            const totalSpan = riceStalks.length * 12;
+
+            riceStalks.forEach((st, idx) => {
+                const scroll = st.layer === 0 ? backScroll : frontScroll;
+                let sx = (st.offset - (scroll % totalSpan) + totalSpan) % totalSpan - 20;
+                if (sx > logicalWidth + 16) return;
+
+                const baseY = st.layer === 0 ? backTop + 10 : GROUND_Y - 4;
+                const sway = Math.round(Math.sin(timeSec + idx * 0.45) * 2.5);
+
+                ctx.fillStyle = st.layer === 0 ? palette.paddyBack : palette.paddyFront;
+                ctx.fillRect(Math.floor(sx), baseY - st.height, 2, st.height);
+
+                // 稻穗金黃/嫩綠頂端微彎
+                ctx.fillStyle = palette.stalkTip;
+                ctx.fillRect(Math.floor(sx + sway), baseY - st.height - 3, 4, 3);
+                ctx.fillRect(Math.floor(sx + sway * 1.4), baseY - st.height - 1, 3, 2);
+            });
+        }
+
+        function drawFireflies() {
+            fireflies.forEach(f => {
+                const alpha = 0.35 + 0.65 * Math.abs(Math.sin(f.phase));
+                const fy = f.y + Math.sin(f.phase * 1.3) * 5;
+                ctx.fillStyle = `rgba(190, 242, 100, ${alpha * 0.35})`;
+                ctx.fillRect(Math.floor(f.x - 2), Math.floor(fy - 2), 7, 7);
+                ctx.fillStyle = `rgba(254, 240, 138, ${alpha})`;
+                ctx.fillRect(Math.floor(f.x), Math.floor(fy), 3, 3);
+            });
+        }
+
+        function drawDirtTrack(palette) {
+            // 田埂草皮邊緣
+            ctx.fillStyle = '#4d7c0f';
+            ctx.fillRect(0, GROUND_Y, logicalWidth, 6);
+            ctx.fillStyle = '#84cc16';
+            const grassScroll = Math.floor(game.worldDistance) % 24;
+            for (let x = -grassScroll; x < logicalWidth + 24; x += 24) {
+                ctx.fillRect(x, GROUND_Y, 12, 3);
+            }
+
+            // 泥土層
+            ctx.fillStyle = palette.dirtTop;
+            ctx.fillRect(0, GROUND_Y + 6, logicalWidth, 18);
+            ctx.fillStyle = palette.dirtBottom;
+            ctx.fillRect(0, GROUND_Y + 24, logicalWidth, LOGICAL_HEIGHT - (GROUND_Y + 24));
+
+            // 滾動小碎石顆粒
+            const pebbleScroll = Math.floor(game.worldDistance) % 48;
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+            for (let x = -pebbleScroll; x < logicalWidth + 48; x += 48) {
+                ctx.fillRect(x + 8, GROUND_Y + 12, 6, 4);
+                ctx.fillRect(x + 28, GROUND_Y + 20, 8, 4);
+                ctx.fillRect(x + 18, GROUND_Y + 34, 5, 4);
+            }
+        }
+
+        function drawPixelJerky(jk) {
+            const x = Math.floor(jk.x);
+            const y = Math.floor(jk.y - jk.h);
+
+            // 發光外框提示
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.24)';
+            ctx.fillRect(x - 2, y - 2, jk.w + 4, jk.h + 4);
+
+            // 炭烤肉乾本體
+            ctx.fillStyle = '#450a0a';
+            ctx.fillRect(x, y, jk.w, jk.h);
+            ctx.fillStyle = '#991b1b';
+            ctx.fillRect(x + 2, y + 2, jk.w - 4, jk.h - 4);
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(x + 4, y + 3, jk.w - 10, 5);
+            // 炙烤條紋與油光白點
+            ctx.fillStyle = '#7f1d1d';
+            ctx.fillRect(x + 6, y + 4, 2, jk.h - 8);
+            ctx.fillRect(x + 13, y + 4, 2, jk.h - 8);
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(x + 5, y + 4, 3, 2);
+        }
+
+        function drawPixelRock(rk) {
+            const x = Math.floor(rk.x);
+            const y = Math.floor(rk.y - rk.h);
+            const w = rk.w;
+            const h = rk.h;
+
+            // 石頭像素階梯造型
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(x + 4, y, w - 8, h);
+            ctx.fillRect(x, y + 6, w, h - 6);
+
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(x + 6, y + 2, w - 12, h - 4);
+            ctx.fillRect(x + 2, y + 8, w - 4, h - 10);
+
+            // 亮面高光與暗部陰影
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(x + 6, y + 3, w - 16, 5);
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(x + 4, rk.y - 8, w - 6, 6);
+
+            // 田埂青苔點綴
+            ctx.fillStyle = '#65a30d';
+            ctx.fillRect(x + 6, rk.y - 6, 7, 4);
+            if (rk.type === 'tall') {
+                ctx.fillRect(x + w - 12, y + 10, 5, 4);
+            }
+        }
+
+        function triggerMagpieEasterEgg(eg) {
+            unlockSpecialAchievement('egg_magpie');
+            addScoreAndCheckMilestones(300);
+            for (let k = 0; k < 16; k++) {
+                particles.push({
+                    x: eg.x + 14,
+                    y: eg.y - 8,
+                    vx: (Math.random() - 0.5) * 140,
+                    vy: (Math.random() - 0.5) * 120,
+                    size: 3 + Math.random() * 3,
+                    color: k % 2 === 0 ? '#2563eb' : '#fde047',
+                    life: 0.6,
+                    maxLife: 0.6
+                });
+            }
+            floatingTexts.push({
+                x: eg.x,
+                y: eg.y - 18,
+                text: '🐦 台灣藍鵲彩蛋 +300!',
+                color: '#60a5fa',
+                vy: -40,
+                life: 1.4,
+                maxLife: 1.4,
+                big: true
+            });
+        }
+
+        function drawEasterEggEntity(eg) {
+            const x = Math.floor(eg.x);
+            const y = Math.floor(eg.y);
+            if (eg.type === 'magpie') {
+                const wingY = Math.sin(eg.wingPhase) > 0 ? -5 : 3;
+                ctx.fillStyle = '#1d4ed8';
+                ctx.fillRect(x + 18, y - 9, 16, 3);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(x + 24, y - 9, 3, 3);
+                ctx.fillRect(x + 31, y - 9, 3, 3);
+                ctx.fillStyle = '#2563eb';
+                ctx.fillRect(x + 6, y - 12, 13, 7);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(x + 2, y - 14, 7, 7);
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(x + 4, y - 12, 2, 2);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(x - 2, y - 11, 4, 3);
+                ctx.fillStyle = '#3b82f6';
+                ctx.fillRect(x + 8, y - 12 + wingY, 9, 6);
+                if (eg.triggered) {
+                    ctx.fillStyle = 'rgba(250, 204, 21, 0.45)';
+                    ctx.fillRect(x - 4, y - 18, 40, 18);
+                }
+            } else if (eg.type === 'scarecrow') {
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(x + 16, y - 48, 4, 48);
+                ctx.fillRect(x + 4, y - 34, 28, 4);
+                ctx.fillStyle = '#eab308';
+                ctx.fillRect(x + 10, y - 34, 16, 20);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(x + 11, y - 36, 14, 4);
+                ctx.fillStyle = '#fde68a';
+                ctx.fillRect(x + 12, y - 45, 12, 9);
+                ctx.fillStyle = '#d97706';
+                ctx.fillRect(x + 3, y - 47, 30, 4);
+                ctx.fillRect(x + 8, y - 51, 20, 4);
+                ctx.fillRect(x + 13, y - 54, 10, 3);
+            }
+        }
+
+        function drawSolarTermScenery(sc) {
+            const x = Math.floor(sc.x);
+            const y = Math.floor(sc.y);
+            const term = sc.term;
+
+            ctx.save();
+
+            // 節氣木牌立碑
+            ctx.fillStyle = '#5c2d16';
+            ctx.fillRect(x + 4, y - 36, 4, 36);
+            ctx.fillStyle = sc.triggered ? '#78350f' : '#3f1d0b';
+            ctx.fillRect(x - 6, y - 50, 26, 16);
+            ctx.strokeStyle = sc.triggered ? '#fde047' : '#d97706';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x - 6, y - 50, 26, 16);
+            ctx.font = 'bold 10px "DotGothic16", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = sc.triggered ? '#fef08a' : '#fed7aa';
+            ctx.fillText(term.name, x + 7, y - 39);
+
+            const px = x + 26;
+            switch (term.propType) {
+                case 'lotus_pond': {
+                    ctx.fillStyle = '#0284c7';
+                    ctx.fillRect(px, y - 8, 56, 8);
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillRect(px + 6, y - 6, 18, 2);
+                    ctx.fillStyle = '#15803d';
+                    ctx.fillRect(px + 4, y - 13, 18, 5);
+                    ctx.fillRect(px + 32, y - 14, 20, 6);
+                    ctx.fillStyle = '#22c55e';
+                    ctx.fillRect(px + 6, y - 12, 14, 3);
+                    ctx.fillRect(px + 34, y - 13, 16, 3);
+                    const drawLotus = (lx, ly) => {
+                        ctx.fillStyle = '#166534';
+                        ctx.fillRect(lx + 5, ly + 8, 2, y - 8 - (ly + 8));
+                        ctx.fillStyle = '#db2777';
+                        ctx.fillRect(lx, ly + 3, 12, 6);
+                        ctx.fillStyle = '#f472b6';
+                        ctx.fillRect(lx + 2, ly, 8, 7);
+                        ctx.fillStyle = '#fbcfe8';
+                        ctx.fillRect(lx + 4, ly - 2, 4, 5);
+                        ctx.fillStyle = '#facc15';
+                        ctx.fillRect(lx + 5, ly + 2, 2, 2);
+                    };
+                    drawLotus(px + 12, y - 27);
+                    drawLotus(px + 36, y - 32);
+                    break;
+                }
+                case 'watermelon_stall': {
+                    ctx.fillStyle = '#78350f';
+                    ctx.fillRect(px + 2, y - 20, 48, 5);
+                    ctx.fillRect(px + 6, y - 15, 4, 15);
+                    ctx.fillRect(px + 42, y - 15, 4, 15);
+                    ctx.fillStyle = '#15803d';
+                    ctx.fillRect(px + 6, y - 34, 18, 14);
+                    ctx.fillStyle = '#4ade80';
+                    ctx.fillRect(px + 9, y - 34, 3, 14);
+                    ctx.fillRect(px + 16, y - 34, 3, 14);
+                    ctx.fillStyle = '#16a34a';
+                    ctx.fillRect(px + 28, y - 24, 18, 4);
+                    ctx.fillStyle = '#ef4444';
+                    ctx.fillRect(px + 30, y - 31, 14, 7);
+                    ctx.fillRect(px + 33, y - 35, 8, 4);
+                    ctx.fillStyle = '#000000';
+                    ctx.fillRect(px + 34, y - 28, 2, 2);
+                    ctx.fillRect(px + 39, y - 29, 2, 2);
+                    break;
+                }
+                case 'tangyuan_stall': {
+                    ctx.fillStyle = '#78350f';
+                    ctx.fillRect(px + 4, y - 48, 3, 48);
+                    ctx.fillRect(px + 43, y - 48, 3, 48);
+                    ctx.fillStyle = '#dc2626';
+                    ctx.fillRect(px + 2, y - 50, 46, 9);
+                    ctx.fillRect(px + 6, y - 18, 38, 18);
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(px + 14, y - 26, 22, 8);
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.fillRect(px + 16, y - 31, 6, 6);
+                    ctx.fillRect(px + 28, y - 30, 6, 6);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(px + 22, y - 32, 6, 6);
+                    break;
+                }
+                case 'sunflower': {
+                    [8, 28].forEach((ox, idx) => {
+                        const topY = y - (idx === 0 ? 44 : 50);
+                        ctx.fillStyle = '#15803d';
+                        ctx.fillRect(px + ox + 6, topY + 12, 3, y - (topY + 12));
+                        ctx.fillStyle = '#facc15';
+                        ctx.fillRect(px + ox, topY, 16, 16);
+                        ctx.fillStyle = '#713f12';
+                        ctx.fillRect(px + ox + 4, topY + 4, 8, 8);
+                    });
+                    break;
+                }
+                case 'snowman_pine': {
+                    ctx.fillStyle = '#14532d';
+                    ctx.fillRect(px + 4, y - 38, 22, 26);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(px + 6, y - 40, 18, 6);
+                    ctx.fillRect(px + 30, y - 16, 16, 16);
+                    ctx.fillRect(px + 32, y - 27, 12, 11);
+                    ctx.fillStyle = '#ef4444';
+                    ctx.fillRect(px + 31, y - 18, 14, 3);
+                    ctx.fillStyle = '#f97316';
+                    ctx.fillRect(px + 42, y - 23, 5, 2);
+                    break;
+                }
+                case 'lantern_arch': {
+                    ctx.fillStyle = '#991b1b';
+                    ctx.fillRect(px + 4, y - 52, 5, 52);
+                    ctx.fillRect(px + 42, y - 52, 5, 52);
+                    ctx.fillStyle = '#b91c1c';
+                    ctx.fillRect(px, y - 56, 52, 8);
+                    [13, 31].forEach(lx => {
+                        ctx.fillStyle = '#ef4444';
+                        ctx.fillRect(px + lx, y - 44, 10, 11);
+                        ctx.fillStyle = '#facc15';
+                        ctx.fillRect(px + lx + 2, y - 46, 6, 2);
+                        ctx.fillRect(px + lx + 3, y - 33, 4, 5);
+                    });
+                    break;
+                }
+                case 'bamboo': {
+                    [6, 20, 34].forEach((bx, idx) => {
+                        const bh = 42 + (idx % 2) * 10;
+                        ctx.fillStyle = '#16a34a';
+                        ctx.fillRect(px + bx, y - bh, 5, bh);
+                        ctx.fillStyle = '#bbf7d0';
+                        ctx.fillRect(px + bx, y - 24, 5, 2);
+                    });
+                    ctx.fillStyle = '#a16207';
+                    ctx.fillRect(px + 13, y - 13, 6, 13);
+                    ctx.fillRect(px + 27, y - 16, 7, 16);
+                    break;
+                }
+                case 'waterwheel': {
+                    ctx.fillStyle = '#78350f';
+                    ctx.fillRect(px + 18, y - 28, 6, 28);
+                    ctx.strokeStyle = '#92400e';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(px + 6, y - 42, 30, 30);
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.fillRect(px + 40, y - 22, 12, 22);
+                    break;
+                }
+                default: {
+                    ctx.fillStyle = '#5c3a21';
+                    ctx.fillRect(px + 20, y - 34, 8, 34);
+                    ctx.fillStyle = term.mainColor;
+                    ctx.fillRect(px + 4, y - 54, 40, 24);
+                    ctx.fillRect(px + 10, y - 60, 28, 8);
+                    ctx.fillStyle = term.subColor;
+                    ctx.fillRect(px + 10, y - 50, 6, 6);
+                    ctx.fillRect(px + 26, y - 54, 6, 6);
+                    ctx.fillRect(px + 34, y - 42, 6, 6);
+                    ctx.fillRect(px + 15, y - 38, 5, 5);
+                    break;
+                }
+            }
+
+            if (sc.triggered) {
+                const lift = Math.floor((Math.sin(sc.sparkleTimer) + 1) * 5);
+                ctx.fillStyle = '#fef08a';
+                ctx.fillRect(px + 12, y - 56 - lift, 4, 4);
+                ctx.fillRect(px + 36, y - 48 - lift, 4, 4);
+            }
+
+            ctx.restore();
+        }
+
+        function drawFormosanBlackDog() {
+            const pSize = dog.basePixelSize * dog.scaleMultiplier;
+            let matrix;
+            if (game.state === 'COUNTDOWN') {
+                matrix = DOG_STAND_WAG_FRAMES[dog.wagFrameIdx] || DOG_STAND_WAG_FRAMES[1];
+            } else if (!dog.isGrounded) {
+                matrix = DOG_JUMP_FRAME;
+            } else {
+                matrix = DOG_RUN_FRAMES[dog.animFrameIdx];
+            }
+
+            const spriteW = 24 * pSize;
+            const spriteH = 18 * pSize;
+            const startX = dog.x;
+            const startY = dog.y - spriteH;
+
+            // 地面陰影
+            const heightRatio = Math.max(0.25, 1 - (GROUND_Y - dog.y) / 210);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+            const shadowW = spriteW * 0.72 * heightRatio;
+            ctx.fillRect(
+                Math.floor(startX + (spriteW - shadowW) * 0.5),
+                GROUND_Y - 2,
+                Math.floor(shadowW),
+                Math.max(4, Math.floor(4 * dog.scaleMultiplier))
+            );
+
+            // 神格靈氣光暈
+            if (game.bodyStage >= 2 || game.dogLevel >= 2) {
+                const pulse = 0.14 + 0.09 * Math.sin(dog.auraTimer);
+                ctx.fillStyle = game.dogLevel >= 5
+                    ? `rgba(56, 189, 248, ${pulse})`
+                    : (game.bodyStage >= 4 ? `rgba(250, 204, 21, ${pulse})` : `rgba(239, 68, 68, ${pulse})`);
+                const pad = Math.ceil(pSize * 1.0);
+                for (let r = 0; r < matrix.length; r += 2) {
+                    const row = matrix[r];
+                    for (let c = 0; c < row.length; c += 2) {
+                        if (row[c] !== '.') {
+                            ctx.fillRect(
+                                Math.floor(startX + c * pSize - pad),
+                                Math.floor(startY + r * pSize - pad),
+                                Math.ceil(pSize * 2 + pad * 2),
+                                Math.ceil(pSize * 2 + pad * 2)
+                            );
+                        }
+                    }
+                }
+            }
+
+            // 逐格繪製台灣黑狗像素矩陣
+            for (let r = 0; r < matrix.length; r++) {
+                const row = matrix[r];
+                for (let c = 0; c < row.length; c++) {
+                    const ch = row[c];
+                    if (ch === '.') continue;
+                    ctx.fillStyle = DOG_PALETTE[ch] || '#111827';
+                    ctx.fillRect(
+                        Math.floor(startX + c * pSize),
+                        Math.floor(startY + r * pSize),
+                        Math.ceil(pSize),
+                        Math.ceil(pSize)
+                    );
+                }
+            }
+
+            // 吃肉乾愛心或倒數搖尾巴閃光
+            if (dog.eatMouthTimer > 0) {
+                const hx = Math.floor(startX + 22 * pSize);
+                const hy = Math.floor(startY - 4 * pSize);
+                const hs = Math.max(2, Math.floor(pSize * 0.9));
+                ctx.fillStyle = '#fb7185';
+                ctx.fillRect(hx, hy, hs, hs);
+                ctx.fillRect(hx + hs * 2, hy, hs, hs);
+                ctx.fillRect(hx - hs, hy + hs, hs * 5, hs);
+                ctx.fillRect(hx, hy + hs * 2, hs * 3, hs);
+                ctx.fillRect(hx + hs, hy + hs * 3, hs, hs);
+            } else if (game.state === 'COUNTDOWN') {
+                const wagShift = dog.wagFrameIdx === 0 ? -3 : (dog.wagFrameIdx === 2 ? 3 : 0);
+                const tx = Math.floor(startX - 4);
+                const ty = Math.floor(startY + 7 + wagShift);
+                ctx.fillStyle = '#fde047';
+                ctx.fillRect(tx, ty, 3, 2);
+                ctx.fillRect(tx - 3, ty - 3, 3, 2);
+            }
+
+            // 繪製二十四節氣造型或隱藏墨鏡
+            if (dog.currentOutfitId) {
+                drawDogSolarAccessory(startX, startY, pSize, dog.currentOutfitId, ctx);
+            }
+        }
+
+        function drawDogSolarAccessory(startX, startY, p, outfitId, targetCtx = ctx) {
+            const px = (gx, gy, gw, gh, color) => {
+                targetCtx.fillStyle = color;
+                targetCtx.fillRect(
+                    Math.floor(startX + gx * p),
+                    Math.floor(startY + gy * p),
+                    Math.ceil(gw * p),
+                    Math.ceil(gh * p)
+                );
+            };
+
+            if (!outfitId || outfitId === 'none') return;
+
+            if (outfitId === 'secret_sunglasses') {
+                px(16.8, 3, 7.2, 2.2, '#020617');
+                px(18.8, 3.3, 2, 1, '#38bdf8');
+                px(21.8, 3.3, 1.8, 1, '#38bdf8');
+                px(18.2, 3, 5.5, 0.5, '#facc15');
+                return;
+            }
+
+            const term = SOLAR_TERMS.find(t => t.id === outfitId);
+            if (!term) return;
+
+            switch (outfitId) {
+                case 'lichun': { // 立春粉櫻花簪
+                    px(16.5, -1.2, 3.5, 2.2, '#f472b6');
+                    px(17.2, -2.0, 2.2, 3.2, '#fbcfe8');
+                    px(17.9, -0.8, 1.0, 1.0, '#facc15');
+                    px(15.5, 0.2, 1.5, 1.0, '#4ade80');
+                    break;
+                }
+                case 'yushui': { // 雨水嫩竹葉冠
+                    px(16.2, 0, 6.8, 1.2, '#16a34a');
+                    px(15.5, -1.6, 2.4, 1.8, '#4ade80');
+                    px(19.5, -2.0, 2.8, 2.0, '#86efac');
+                    px(18.0, -1.2, 1.2, 1.2, '#38bdf8');
+                    break;
+                }
+                case 'jingzhe': { // 驚蟄雷紋桃花飾
+                    px(16.5, -1.2, 3.2, 2.2, '#fb7185');
+                    px(17.6, -0.6, 1.0, 1.0, '#fef08a');
+                    px(20.0, -2.8, 1.4, 2.0, '#fde047');
+                    px(19.2, -1.2, 1.6, 1.8, '#facc15');
+                    break;
+                }
+                case 'chunfen': { // 春分金蝶伴頂
+                    px(16.6, -2.4, 2.4, 2.4, '#facc15');
+                    px(20.0, -2.4, 2.4, 2.4, '#fde047');
+                    px(18.8, -1.8, 1.3, 2.2, '#713f12');
+                    px(7.5, 7.4, 4.5, 1.4, '#fef08a');
+                    break;
+                }
+                case 'qingming': { // 清明翠柳花環
+                    px(15.8, -0.2, 7.4, 1.5, '#65a30d');
+                    px(16.6, -1.0, 5.6, 1.2, '#a3e635');
+                    px(15.2, 1.0, 1.2, 2.6, '#84cc16');
+                    px(18.6, -1.2, 1.4, 1.2, '#fef9c3');
+                    break;
+                }
+                case 'guyu': { // 穀雨一心二葉茶冠
+                    px(16.8, -0.2, 5.5, 1.2, '#a855f7');
+                    px(16.8, -1.6, 2.2, 1.6, '#22c55e');
+                    px(20.0, -1.6, 2.2, 1.6, '#22c55e');
+                    px(18.6, -2.8, 1.6, 2.4, '#4ade80');
+                    break;
+                }
+                case 'lixia': { // 立夏紫紅桑椹冠
+                    px(16.2, 0.2, 6.6, 1.2, '#15803d');
+                    px(17.0, -1.6, 2.2, 2.0, '#7e22ce');
+                    px(19.2, -1.8, 2.2, 2.2, '#e11d48');
+                    px(18.2, -2.4, 1.8, 1.6, '#9333ea');
+                    break;
+                }
+                case 'xiaoman': { // 小滿豐收金麥穗
+                    px(16.0, 0, 7.0, 1.3, '#b45309');
+                    px(16.6, -1.8, 2.2, 2.0, '#f59e0b');
+                    px(19.0, -2.4, 2.4, 2.4, '#fbbf24');
+                    px(21.0, -1.4, 1.8, 1.5, '#fde68a');
+                    break;
+                }
+                case 'mangzhong': { // 芒種農夫小斗笠
+                    px(14.5, 0.5, 10, 1.3, '#d97706');
+                    px(16.5, -1.0, 6, 1.6, '#f59e0b');
+                    px(18.5, -2.0, 2, 1.2, '#fbbf24');
+                    break;
+                }
+                case 'xiazhi': { // 夏至粉紅荷花冠
+                    px(16, 0.5, 7, 1.5, '#16a34a');
+                    px(17, -1.5, 5, 2.2, '#ec4899');
+                    px(18, -2.5, 3, 2.5, '#f9a8d4');
+                    px(19, -1.2, 1.2, 1.2, '#facc15');
+                    px(6, 7.2, 6, 1.8, '#22c55e');
+                    break;
+                }
+                case 'xiaoshu': { // 小暑太陽花頭飾
+                    px(16.5, -2.4, 5.4, 3.4, '#facc15');
+                    px(17.5, -3.0, 3.4, 4.4, '#fde047');
+                    px(18.0, -1.6, 2.4, 2.0, '#713f12');
+                    break;
+                }
+                case 'dashu': { // 大暑冰涼西瓜帽
+                    px(16, 0, 7, 2, '#15803d');
+                    px(17, -1.6, 5, 1.8, '#ef4444');
+                    px(18.5, -1.0, 0.8, 0.8, '#000000');
+                    px(20.5, -1.0, 0.8, 0.8, '#000000');
+                    break;
+                }
+                case 'liqiu': { // 立秋金梧桐葉飾
+                    px(16.4, -0.4, 6.2, 1.4, '#b45309');
+                    px(17.2, -2.2, 4.2, 2.2, '#f59e0b');
+                    px(18.4, -3.0, 1.8, 1.4, '#fbbf24');
+                    px(7.0, 7.4, 5.0, 1.4, '#d97706');
+                    break;
+                }
+                case 'chushu': { // 處暑豐收金鈴帶
+                    px(16.2, -0.5, 6.6, 1.5, '#eab308');
+                    px(18.2, -2.0, 2.6, 1.8, '#fef08a');
+                    px(6.5, 7.0, 6.5, 2.0, '#facc15');
+                    px(8.5, 6.2, 2.4, 1.2, '#dc2626');
+                    break;
+                }
+                case 'bailu': { // 白露晶瑩露珠冠
+                    px(16.0, 0, 7.0, 1.2, '#bae6fd');
+                    px(17.0, -1.6, 1.8, 1.8, '#38bdf8');
+                    px(19.2, -2.4, 2.2, 2.4, '#e0f2fe');
+                    px(19.8, -2.0, 0.9, 0.9, '#ffffff');
+                    break;
+                }
+                case 'qiufen': { // 秋分黃金桂花冠
+                    px(16.0, -0.2, 7.0, 1.4, '#15803d');
+                    px(16.6, -1.4, 1.6, 1.4, '#facc15');
+                    px(18.8, -1.8, 1.8, 1.6, '#fde047');
+                    px(21.0, -1.2, 1.5, 1.4, '#facc15');
+                    break;
+                }
+                case 'hanlu': { // 寒露火紅楓葉冠
+                    px(16.5, -1.6, 5.2, 2.4, '#dc2626');
+                    px(17.6, -2.8, 3.0, 1.8, '#ef4444');
+                    px(15.8, -0.6, 1.5, 1.4, '#b91c1c');
+                    px(7.2, 7.3, 4.8, 1.5, '#dc2626');
+                    break;
+                }
+                case 'shuangjiang': { // 霜降好柿發生頂飾
+                    px(17.2, -1.8, 4.5, 2.8, '#ea580c');
+                    px(18.2, -2.5, 2.5, 0.9, '#65a30d');
+                    break;
+                }
+                case 'lidong': { // 立冬暖紅圍巾飾
+                    px(13.2, 5.6, 8.2, 2.4, '#dc2626');
+                    px(14.0, 6.2, 6.8, 1.0, '#fde047');
+                    px(12.2, 7.2, 2.2, 3.6, '#ef4444');
+                    px(17.6, -1.2, 3.6, 1.8, '#ef4444');
+                    break;
+                }
+                case 'xiaoxue': { // 小雪冰晶雪花飾
+                    px(16.4, -0.2, 6.2, 1.2, '#38bdf8');
+                    px(18.6, -2.8, 1.6, 3.2, '#ffffff');
+                    px(17.2, -1.8, 4.4, 1.4, '#bae6fd');
+                    break;
+                }
+                case 'daxue': { // 大雪迷你小雪人
+                    px(17.4, -1.4, 4.0, 2.0, '#ffffff');
+                    px(18.0, -3.0, 2.8, 1.8, '#f8fafc');
+                    px(17.6, -1.6, 3.6, 0.7, '#ef4444');
+                    px(20.6, -2.3, 1.2, 0.6, '#f97316');
+                    break;
+                }
+                case 'dongzhi': { // 冬至紅白湯圓碗
+                    px(16.5, -0.2, 5.8, 1.5, '#1e293b');
+                    px(17.0, -1.8, 2.0, 1.8, '#f43f5e');
+                    px(19.0, -2.0, 2.0, 2.0, '#ffffff');
+                    px(20.5, -1.5, 1.8, 1.6, '#f43f5e');
+                    break;
+                }
+                case 'xiaohan': { // 小寒金蕊臘梅簪
+                    px(16.2, 0, 5.6, 1.0, '#78350f');
+                    px(17.0, -1.8, 2.4, 2.0, '#fde047');
+                    px(19.6, -1.4, 2.0, 1.8, '#f43f5e');
+                    px(17.8, -1.1, 0.9, 0.9, '#dc2626');
+                    break;
+                }
+                case 'dahan': { // 大寒喜慶小燈籠
+                    px(17.2, -2.4, 4.2, 2.8, '#ef4444');
+                    px(17.8, -2.9, 3.0, 0.7, '#facc15');
+                    px(18.2, 0.3, 2.2, 0.8, '#facc15');
+                    break;
+                }
+                default: {
+                    px(16.5, -1.2, 5.5, 2.0, term.mainColor);
+                    px(17.8, -2.2, 3.0, 1.5, term.subColor);
+                    break;
+                }
+            }
+        }
+
+        // 於指定小畫布繪製歐告穿戴造型預覽（未觸碰解鎖前呈現「?」且絕不顯示裝飾）
+        function drawDogPreviewCanvas(targetCanvas, outfitId, options = {}) {
+            if (!targetCanvas) return;
+            const pCtx = targetCanvas.getContext('2d');
+            pCtx.imageSmoothingEnabled = false;
+            const cw = targetCanvas.width;
+            const ch = targetCanvas.height;
+            pCtx.clearRect(0, 0, cw, ch);
+
+            const isMini = Boolean(options.mini);
+            const isLocked = Boolean(options.locked) || !isOutfitUnlocked(outfitId);
+            const term = SOLAR_TERMS.find(t => t.id === outfitId);
+
+            if (isMini) {
+                // 未解鎖項目：在圖鑑縮圖中呈現神秘像素「?」，不顯示歐告裝飾預覽
+                if (isLocked) {
+                    pCtx.fillStyle = '#090d16';
+                    pCtx.fillRect(0, 0, cw, ch);
+                    pCtx.strokeStyle = '#334155';
+                    pCtx.lineWidth = 2;
+                    pCtx.strokeRect(2, 2, cw - 4, ch - 4);
+                    pCtx.fillStyle = '#64748b';
+                    pCtx.font = 'bold 24px "DotGothic16", monospace';
+                    pCtx.textAlign = 'center';
+                    pCtx.textBaseline = 'middle';
+                    pCtx.fillText('?', Math.floor(cw / 2), Math.floor(ch / 2) + 1);
+                    return;
+                }
+
+                // 已解鎖小卡片頭像背景
+                pCtx.fillStyle = '#1e293b';
+                pCtx.fillRect(0, 0, cw, ch);
+                if (term) {
+                    pCtx.fillStyle = term.mainColor + '28';
+                    pCtx.fillRect(0, 0, cw, ch);
+                }
+                const matrix = DOG_STAND_WAG_FRAMES[1];
+                const pSize = 2.0;
+                // 聚焦狗狗上半身與頭部飾品
+                const startX = -13;
+                const startY = 10;
+                for (let r = 0; r < matrix.length; r++) {
+                    const row = matrix[r];
+                    for (let c = 0; c < row.length; c++) {
+                        const chPixel = row[c];
+                        if (chPixel === '.') continue;
+                        pCtx.fillStyle = DOG_PALETTE[chPixel] || '#111827';
+                        pCtx.fillRect(
+                            Math.floor(startX + c * pSize),
+                            Math.floor(startY + r * pSize),
+                            Math.ceil(pSize),
+                            Math.ceil(pSize)
+                        );
+                    }
+                }
+                drawDogSolarAccessory(startX, startY, pSize, outfitId, pCtx);
+                return;
+            }
+
+            // 試衣間大舞台：若選中尚未解鎖的彩蛋，呈現神秘「?」黑幕，碰到彩蛋前無法預覽裝飾
+            if (isLocked) {
+                pCtx.fillStyle = '#090d16';
+                pCtx.fillRect(0, 0, cw, ch);
+                pCtx.fillStyle = 'rgba(251, 191, 36, 0.07)';
+                for (let gy = 0; gy < ch; gy += 8) {
+                    pCtx.fillRect(0, gy, cw, 2);
+                }
+                pCtx.fillStyle = '#fbbf24';
+                pCtx.font = 'bold 44px "DotGothic16", monospace';
+                pCtx.textAlign = 'center';
+                pCtx.textBaseline = 'middle';
+                pCtx.fillText('?', Math.floor(cw / 2), Math.floor(ch / 2) - 8);
+
+                pCtx.fillStyle = '#94a3b8';
+                pCtx.font = 'bold 11px "DotGothic16", monospace';
+                pCtx.fillText('碰到彩蛋前無法預覽', Math.floor(cw / 2), ch - 18);
+                return;
+            }
+
+            // 已解鎖：繪製迷你台灣早晨稻田背景
+            const skyGrad = pCtx.createLinearGradient(0, 0, 0, ch - 24);
+            skyGrad.addColorStop(0, '#38bdf8');
+            skyGrad.addColorStop(1, '#bae6fd');
+            pCtx.fillStyle = skyGrad;
+            pCtx.fillRect(0, 0, cw, ch - 24);
+
+            // 遠山與太陽
+            pCtx.fillStyle = '#fef08a';
+            pCtx.fillRect(22, 14, 14, 14);
+            pCtx.fillStyle = '#529471';
+            pCtx.fillRect(0, ch - 42, cw, 18);
+            pCtx.fillStyle = '#6cc24a';
+            pCtx.fillRect(0, ch - 32, cw, 10);
+
+            // 搖曳小稻穗與田埂
+            const tNow = performance.now() * 0.005;
+            for (let rx = 8; rx < cw; rx += 14) {
+                const sway = Math.round(Math.sin(tNow + rx) * 1.5);
+                pCtx.fillStyle = '#4d7c0f';
+                pCtx.fillRect(rx, ch - 30, 2, 8);
+                pCtx.fillStyle = '#fde047';
+                pCtx.fillRect(rx + sway, ch - 32, 3, 3);
+            }
+            pCtx.fillStyle = '#4d7c0f';
+            pCtx.fillRect(0, ch - 22, cw, 4);
+            pCtx.fillStyle = '#855e3e';
+            pCtx.fillRect(0, ch - 18, cw, 18);
+
+            // 選擇搖尾巴站姿或飛奔姿態動畫幀
+            let matrix;
+            if (options.pose === 'run') {
+                const runIdx = Math.floor(performance.now() / 110) % 3;
+                matrix = DOG_RUN_FRAMES[runIdx];
+            } else {
+                const wagCycle = [0, 1, 2, 1];
+                const wagIdx = wagCycle[Math.floor(performance.now() / 150) % wagCycle.length];
+                matrix = DOG_STAND_WAG_FRAMES[wagIdx];
+            }
+
+            const pSize = 3.2;
+            const spriteW = 24 * pSize;
+            const spriteH = 18 * pSize;
+            const startX = Math.floor((cw - spriteW) * 0.5) - 2;
+            const startY = ch - 21 - spriteH;
+
+            // 腳下陰影
+            pCtx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+            pCtx.fillRect(startX + 12, ch - 23, Math.floor(spriteW * 0.68), 4);
+
+            // 繪製歐告本體
+            for (let r = 0; r < matrix.length; r++) {
+                const row = matrix[r];
+                for (let c = 0; c < row.length; c++) {
+                    const chPixel = row[c];
+                    if (chPixel === '.') continue;
+                    pCtx.fillStyle = DOG_PALETTE[chPixel] || '#111827';
+                    pCtx.fillRect(
+                        Math.floor(startX + c * pSize),
+                        Math.floor(startY + r * pSize),
+                        Math.ceil(pSize),
+                        Math.ceil(pSize)
+                    );
+                }
+            }
+
+            // 繪製已解鎖之節氣造型或墨鏡
+            drawDogSolarAccessory(startX, startY, pSize, outfitId, pCtx);
+        }
+
+        function drawParticlesAndTexts() {
+            particles.forEach(p => {
+                const alpha = Math.max(0, p.life / p.maxLife);
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(Math.floor(p.x), Math.floor(p.y), Math.ceil(p.size), Math.ceil(p.size));
+            });
+            ctx.globalAlpha = 1.0;
+
+            floatingTexts.forEach(ft => {
+                const alpha = Math.max(0, ft.life / ft.maxLife);
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.font = ft.big ? 'bold 15px "DotGothic16", monospace' : 'bold 12px "DotGothic16", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#000000';
+                ctx.fillText(ft.text, Math.floor(ft.x) + 2, Math.floor(ft.y) + 2);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, Math.floor(ft.x), Math.floor(ft.y));
+                ctx.restore();
+            });
+        }
+
+        function drawCountdownText() {
+            const centerX = Math.floor(logicalWidth * 0.5);
+            const centerY = Math.floor(LOGICAL_HEIGHT * 0.42);
+            const label = game.countdownStep > 0 ? String(game.countdownStep) : '開跑！GO!';
+
+            ctx.save();
+            ctx.translate(centerX, centerY);
+            ctx.scale(game.countdownPopScale, game.countdownPopScale);
+
+            ctx.font = game.countdownStep > 0 ? 'bold 62px "DotGothic16", monospace' : 'bold 42px "DotGothic16", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            ctx.fillStyle = '#000000';
+            ctx.fillText(label, 4, 4);
+            ctx.fillStyle = '#7c2d12';
+            ctx.fillText(label, -2, -2);
+            ctx.fillStyle = game.countdownStep > 0 ? '#fde047' : '#4ade80';
+            ctx.fillText(label, 0, 0);
+            ctx.restore();
+
+            // 歐告頭頂開心搖尾巴提示小字
+            ctx.save();
+            ctx.font = 'bold 12px "DotGothic16", monospace';
+            ctx.textAlign = 'center';
+            const dogTipX = Math.floor(dog.x + 28);
+            const dogTipY = Math.floor(dog.y - 54);
+            ctx.fillStyle = '#000000';
+            ctx.fillText(`♪ 搖尾巴熱身中 (Lv.${game.dogLevel}) ♪`, dogTipX + 1, dogTipY + 1);
+            ctx.fillStyle = '#fef08a';
+            ctx.fillText(`♪ 搖尾巴熱身中 (Lv.${game.dogLevel}) ♪`, dogTipX, dogTipY);
+            ctx.restore();
+        }
+
+        // ==========================================
+        // 12. 二十四節氣成就圖鑑彈窗與造型預覽邏輯
+        // ==========================================
+        let currentAchTab = 'solar';
+        let previewOutfitId = dog.currentOutfitId || 'none';
+        let previewPoseMode = 'wag'; // 'wag' | 'run'
+        let resetConfirmPending = false;
+        let resetConfirmTimer = null;
+
+        const modalSavedLevel = document.getElementById('modalSavedLevel');
+        const modalAchProgress = document.getElementById('modalAchProgress');
+        const achGridContainer = document.getElementById('achGridContainer');
+        const tabBtnSolar = document.getElementById('tabBtnSolar');
+        const tabBtnSpecial = document.getElementById('tabBtnSpecial');
+        const btnResetSave = document.getElementById('btnResetSave');
+
+        const outfitPreviewCanvas = document.getElementById('outfitPreviewCanvas');
+        const btnTogglePreviewPose = document.getElementById('btnTogglePreviewPose');
+        const previewStatusBadge = document.getElementById('previewStatusBadge');
+        const previewOutfitTitle = document.getElementById('previewOutfitTitle');
+        const previewOutfitDesc = document.getElementById('previewOutfitDesc');
+        const btnEquipPreviewed = document.getElementById('btnEquipPreviewed');
+
+        function isOutfitUnlocked(outfitId) {
+            if (!outfitId || outfitId === 'none') return true;
+            if (outfitId === 'secret_sunglasses') return saveData.unlockedSpecials.includes('egg_pet_dog');
+            return saveData.unlockedSolarTerms.includes(outfitId);
+        }
+
+        function updateOutfitPreviewInfo() {
+            const unlocked = isOutfitUnlocked(previewOutfitId);
+            const activeCurrent = dog.currentOutfitId || 'none';
+            const isEquipped = unlocked && activeCurrent === (previewOutfitId || 'none');
+
+            if (!unlocked) {
+                previewOutfitTitle.textContent = '❓【？？？】神秘未知彩蛋裝飾';
+                previewOutfitDesc.textContent = '尚未在田野輪迴中碰到此彩蛋！裝飾於解鎖前呈現「?」且無法預覽，快去稻田奔馳探索吧！';
+                previewStatusBadge.textContent = '🔒 ? 未解鎖・無法預覽';
+                previewStatusBadge.className = 'text-[10px] sm:text-xs px-2 py-0.5 rounded font-bold bg-slate-800 text-amber-300 border border-amber-400/50';
+                btnEquipPreviewed.classList.add('hidden');
+                btnTogglePreviewPose.classList.add('hidden');
+                drawDogPreviewCanvas(outfitPreviewCanvas, previewOutfitId, { pose: previewPoseMode, locked: true });
+                return;
+            }
+
+            btnTogglePreviewPose.classList.remove('hidden');
+
+            if (!previewOutfitId || previewOutfitId === 'none') {
+                previewOutfitTitle.textContent = '🐕 經典紅項圈（原生歐告）';
+                previewOutfitDesc.textContent = '台灣土狗「歐告」招牌正紅項圈配金鈴鐺，精神抖擻奔馳於台灣稻浪之間！';
+            } else if (previewOutfitId === 'secret_sunglasses') {
+                previewOutfitTitle.textContent = '🕶️ 隱藏彩蛋・狂舒墨鏡歐告';
+                previewOutfitDesc.textContent = '連點標題左上角紅印 5 次，或在開跑倒數搖尾巴時點擊歐告 3 次即可解鎖的酷炫墨鏡造型！';
+            } else {
+                const term = SOLAR_TERMS.find(t => t.id === previewOutfitId);
+                if (term) {
+                    previewOutfitTitle.textContent = `${term.icon}【${term.name}】${term.outfitName}`;
+                    previewOutfitDesc.textContent = term.desc;
+                }
+            }
+
+            if (isEquipped) {
+                previewStatusBadge.textContent = saveData.equippedOutfit === 'auto' ? '自動穿戴中' : '目前穿戴中';
+                previewStatusBadge.className = 'text-[10px] sm:text-xs px-2 py-0.5 rounded font-bold bg-yellow-400 text-black';
+                btnEquipPreviewed.classList.add('hidden');
+            } else {
+                previewStatusBadge.textContent = '已解鎖・可穿戴';
+                previewStatusBadge.className = 'text-[10px] sm:text-xs px-2 py-0.5 rounded font-bold bg-emerald-500 text-slate-950';
+                btnEquipPreviewed.classList.remove('hidden');
+            }
+
+            drawDogPreviewCanvas(outfitPreviewCanvas, previewOutfitId, { pose: previewPoseMode });
+        }
+
+        function renderAchievementModal() {
+            const totalAch = SOLAR_TERMS.length + SPECIAL_ACHIEVEMENTS.length;
+            modalSavedLevel.textContent = `Lv.${saveData.maxLevel} / ${MAX_DOG_LEVEL}`;
+            modalAchProgress.textContent = `${getTotalUnlockedCount()} / ${totalAch}`;
+
+            updateOutfitPreviewInfo();
+
+            if (currentAchTab === 'solar') {
+                tabBtnSolar.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold border-2 border-amber-400 bg-amber-600 text-white cursor-pointer';
+                tabBtnSpecial.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold border-2 border-slate-600 bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer';
+            } else {
+                tabBtnSpecial.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold border-2 border-amber-400 bg-amber-600 text-white cursor-pointer';
+                tabBtnSolar.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold border-2 border-slate-600 bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer';
+            }
+
+            achGridContainer.innerHTML = '';
+
+            if (currentAchTab === 'solar') {
+                SOLAR_TERMS.forEach((term, idx) => {
+                    const unlocked = saveData.unlockedSolarTerms.includes(term.id);
+                    const isEquipped = unlocked && dog.currentOutfitId === term.id;
+                    const isPreviewing = previewOutfitId === term.id;
+                    const card = document.createElement('div');
+                    card.className = `rounded-xl p-2.5 border-2 transition flex items-start gap-2.5 cursor-pointer ${
+                        isPreviewing
+                            ? 'bg-amber-950/90 border-yellow-300 ring-2 ring-amber-400/50 shadow-[0_0_12px_rgba(250,204,21,0.3)]'
+                            : (unlocked
+                                ? (isEquipped
+                                    ? 'bg-amber-950/75 border-yellow-400'
+                                    : 'bg-slate-900/95 border-emerald-500/60 hover:border-amber-300')
+                                : 'bg-slate-950/85 border-slate-800 hover:border-slate-600 opacity-80')
+                    }`;
+
+                    // 建立每張節氣卡片頭像：未解鎖呈現「?」且不繪製裝飾
+                    const thumbWrap = document.createElement('div');
+                    thumbWrap.className = `relative w-12 h-12 rounded-lg overflow-hidden shrink-0 border ${
+                        unlocked ? 'border-amber-400/80' : 'border-slate-700'
+                    }`;
+                    const miniCanvas = document.createElement('canvas');
+                    miniCanvas.width = 44;
+                    miniCanvas.height = 44;
+                    miniCanvas.className = 'w-full h-full block';
+                    miniCanvas.style.imageRendering = 'pixelated';
+                    drawDogPreviewCanvas(miniCanvas, term.id, { mini: true, locked: !unlocked });
+                    thumbWrap.appendChild(miniCanvas);
+
+                    const infoDiv = document.createElement('div');
+                    infoDiv.className = 'flex-1 min-w-0 text-left';
+                    infoDiv.innerHTML = `
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs sm:text-sm font-bold truncate ${unlocked ? 'text-amber-300' : 'text-slate-400'}">
+                                #${String(idx + 1).padStart(2, '0')} ${unlocked ? `【${term.name}】${term.icon}` : '【 ? 】'}
+                            </span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded shrink-0 ${
+                                isEquipped
+                                    ? 'bg-yellow-400 text-black font-bold'
+                                    : (unlocked ? 'bg-emerald-900 text-emerald-200' : 'bg-slate-800 text-slate-400')
+                            }">${isEquipped ? '穿戴中' : (unlocked ? '點擊穿戴' : '🔒 ?')}</span>
+                        </div>
+                        <div class="text-[11px] ${unlocked ? 'text-amber-100' : 'text-slate-500'} mt-0.5 truncate">
+                            造型：${unlocked ? term.outfitName : '？'}
+                        </div>
+                        <div class="text-[10px] text-slate-400 mt-0.5 truncate">
+                            ${unlocked ? term.title : '碰到該節氣彩蛋前無法預覽'}
+                        </div>
+                    `;
+
+                    card.appendChild(thumbWrap);
+                    card.appendChild(infoDiv);
+
+                    card.addEventListener('click', () => {
+                        sound.playUiConfirm();
+                        previewOutfitId = term.id;
+                        if (unlocked) {
+                            saveData.equippedOutfit = term.id;
+                            dog.currentOutfitId = term.id;
+                            writeGameSave();
+                            updateHUD();
+                        }
+                        renderAchievementModal();
+                    });
+
+                    achGridContainer.appendChild(card);
+                });
+            } else {
+                SPECIAL_ACHIEVEMENTS.forEach(ach => {
+                    const unlocked = saveData.unlockedSpecials.includes(ach.id);
+                    const isEquipped = unlocked && ach.outfitId && dog.currentOutfitId === ach.outfitId;
+                    const isPreviewing = ach.outfitId && previewOutfitId === ach.outfitId;
+                    const card = document.createElement('div');
+                    card.className = `rounded-xl p-3 border-2 transition flex items-start gap-3 ${
+                        ach.outfitId ? 'cursor-pointer ' : ''
+                    }${
+                        isPreviewing
+                            ? 'bg-cyan-950/90 border-yellow-300 ring-2 ring-amber-400/50'
+                            : (unlocked
+                                ? 'bg-slate-900/95 border-cyan-400/70' + (ach.outfitId ? ' hover:border-yellow-300' : '')
+                                : 'bg-slate-950/75 border-slate-800 opacity-75' + (ach.outfitId ? ' hover:border-slate-600' : ''))
+                    }`;
+
+                    if (ach.outfitId) {
+                        const thumbWrap = document.createElement('div');
+                        thumbWrap.className = `relative w-12 h-12 rounded-lg overflow-hidden shrink-0 border ${
+                            unlocked ? 'border-cyan-400' : 'border-slate-700'
+                        }`;
+                        const miniCanvas = document.createElement('canvas');
+                        miniCanvas.width = 44;
+                        miniCanvas.height = 44;
+                        miniCanvas.className = 'w-full h-full block';
+                        miniCanvas.style.imageRendering = 'pixelated';
+                        drawDogPreviewCanvas(miniCanvas, ach.outfitId, { mini: true, locked: !unlocked });
+                        thumbWrap.appendChild(miniCanvas);
+                        card.appendChild(thumbWrap);
+                    } else {
+                        const iconBox = document.createElement('div');
+                        iconBox.className = `w-11 h-11 rounded-lg flex items-center justify-center text-xl shrink-0 border ${
+                            unlocked ? 'bg-cyan-950 border-cyan-400' : 'bg-slate-900 border-slate-700 text-slate-400 font-bold'
+                        }`;
+                        iconBox.textContent = unlocked ? ach.icon : '?';
+                        card.appendChild(iconBox);
+                    }
+
+                    const infoDiv = document.createElement('div');
+                    infoDiv.className = 'flex-1 text-left';
+                    infoDiv.innerHTML = `
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs sm:text-sm font-bold ${unlocked ? 'text-cyan-300' : 'text-slate-400'}">${unlocked ? ach.name : '【 ? 】未知秘境成就'}</span>
+                            ${
+                                ach.outfitId
+                                    ? `<span class="text-[10px] px-1.5 py-0.5 rounded ${
+                                        isEquipped ? 'bg-yellow-400 text-black font-bold' : (unlocked ? 'bg-cyan-900 text-cyan-200' : 'bg-slate-800 text-slate-400')
+                                    }">${isEquipped ? '墨鏡穿戴中' : (unlocked ? '點擊穿戴' : '🔒 ?')}</span>`
+                                    : (unlocked ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-900 text-cyan-200">已達成</span>` : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">?</span>`)
+                            }
+                        </div>
+                        <p class="text-[11px] ${unlocked ? 'text-slate-300' : 'text-slate-500'} mt-1 leading-relaxed">${unlocked ? ach.desc : '觸發此隱藏彩蛋或神格條件前無法預覽'}</p>
+                    `;
+                    card.appendChild(infoDiv);
+
+                    if (ach.outfitId) {
+                        card.addEventListener('click', () => {
+                            sound.playUiConfirm();
+                            previewOutfitId = ach.outfitId;
+                            if (unlocked) {
+                                saveData.equippedOutfit = ach.outfitId;
+                                dog.currentOutfitId = ach.outfitId;
+                                writeGameSave();
+                                updateHUD();
+                            }
+                            renderAchievementModal();
+                        });
+                    }
+                    achGridContainer.appendChild(card);
+                });
+            }
+        }
+
+        function openAchievementModal() {
+            sound.playUiConfirm();
+            game.isModalPaused = true;
+            previewOutfitId = dog.currentOutfitId || 'none';
+            renderAchievementModal();
+            achievementModal.classList.remove('hidden');
+        }
+
+        function closeAchievementModal() {
+            sound.playUiConfirm();
+            game.isModalPaused = false;
+            achievementModal.classList.add('hidden');
+        }
+
+        document.getElementById('btnTitleAchievements').addEventListener('click', openAchievementModal);
+        document.getElementById('btnFooterAchievements').addEventListener('click', openAchievementModal);
+        document.getElementById('btnGameOverAch').addEventListener('click', openAchievementModal);
+        document.getElementById('btnCloseAchModal').addEventListener('click', closeAchievementModal);
+
+        tabBtnSolar.addEventListener('click', () => {
+            sound.playUiConfirm();
+            currentAchTab = 'solar';
+            renderAchievementModal();
+        });
+        tabBtnSpecial.addEventListener('click', () => {
+            sound.playUiConfirm();
+            currentAchTab = 'special';
+            renderAchievementModal();
+        });
+
+        document.getElementById('btnEquipAuto').addEventListener('click', () => {
+            sound.playUiConfirm();
+            saveData.equippedOutfit = 'auto';
+            dog.currentOutfitId = saveData.lastAutoOutfit;
+            previewOutfitId = dog.currentOutfitId || 'none';
+            writeGameSave();
+            updateHUD();
+            renderAchievementModal();
+        });
+
+        document.getElementById('btnEquipNone').addEventListener('click', () => {
+            sound.playUiConfirm();
+            saveData.equippedOutfit = 'none';
+            dog.currentOutfitId = null;
+            previewOutfitId = 'none';
+            writeGameSave();
+            updateHUD();
+            renderAchievementModal();
+        });
+
+        btnTogglePreviewPose.addEventListener('click', () => {
+            sound.playUiConfirm();
+            previewPoseMode = previewPoseMode === 'wag' ? 'run' : 'wag';
+            btnTogglePreviewPose.textContent = previewPoseMode === 'wag' ? '🐾 姿勢：搖尾巴' : '🏃 姿勢：飛奔中';
+            drawDogPreviewCanvas(outfitPreviewCanvas, previewOutfitId, { pose: previewPoseMode });
+        });
+
+        btnEquipPreviewed.addEventListener('click', () => {
+            if (!isOutfitUnlocked(previewOutfitId)) return;
+            sound.playUiConfirm();
+            saveData.equippedOutfit = previewOutfitId || 'none';
+            dog.currentOutfitId = previewOutfitId === 'none' ? null : previewOutfitId;
+            writeGameSave();
+            updateHUD();
+            renderAchievementModal();
+        });
+
+        btnResetSave.addEventListener('click', () => {
+            if (!resetConfirmPending) {
+                resetConfirmPending = true;
+                btnResetSave.textContent = '⚠️ 確定清除所有等級與成就？再點一次確認';
+                btnResetSave.classList.add('bg-red-800', 'text-white');
+                if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+                resetConfirmTimer = setTimeout(() => {
+                    resetConfirmPending = false;
+                    btnResetSave.textContent = '🗑️ 重置存檔紀錄';
+                    btnResetSave.classList.remove('bg-red-800', 'text-white');
+                }, 3500);
+            } else {
+                resetConfirmPending = false;
+                if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+                btnResetSave.textContent = '✅ 已重置存檔！';
+                btnResetSave.classList.remove('bg-red-800', 'text-white');
+                resetGameSave();
+                renderAchievementModal();
+                setTimeout(() => {
+                    btnResetSave.textContent = '🗑️ 重置存檔紀錄';
+                }, 1500);
+            }
+        });
+
+        // ==========================================
+        // 13. 輸入事件綁定（鍵盤、滑鼠、觸控與彩蛋互動）
+        // ==========================================
+        document.getElementById('btnTitleStart').addEventListener('click', openInstructionModal);
+        document.getElementById('btnCloseInstTop').addEventListener('click', startIntroSequence);
+        document.getElementById('btnCloseInstStart').addEventListener('click', startIntroSequence);
+        document.getElementById('btnRestartGame').addEventListener('click', startIntroSequence);
+        document.getElementById('btnBackToTitle').addEventListener('click', () => {
+            sound.playUiConfirm();
+            enterTitleScreen();
+        });
+        document.getElementById('btnQuickRestart').addEventListener('click', () => {
+            sound.playUiConfirm();
+            enterTitleScreen();
+        });
+
+        // 音效開關同步
+        function handleMuteToggle() {
+            const isOn = sound.toggle();
+            document.getElementById('soundIcon').textContent = isOn ? '🔊' : '🔇';
+            document.getElementById('soundLabel').textContent = isOn ? '音效開' : '靜音中';
+            document.getElementById('canvasMuteIcon').textContent = isOn ? '🔊' : '🔇';
+            if (isOn) sound.playUiConfirm();
+        }
+        document.getElementById('btnSoundToggle').addEventListener('click', handleMuteToggle);
+        document.getElementById('btnCanvasMute').addEventListener('click', (e) => {
+            e.stopPropagation();
+            handleMuteToggle();
+        });
+
+        // 隱藏彩蛋 1：連點標題左上角紅印 5 次解鎖墨鏡歐告
+        let badgeTapCount = 0;
+        document.getElementById('easterEggBadge').addEventListener('click', () => {
+            badgeTapCount += 1;
+            sound.playTailBell();
+            if (badgeTapCount >= 5) {
+                badgeTapCount = 0;
+                unlockSpecialAchievement('egg_pet_dog');
+                saveData.equippedOutfit = 'secret_sunglasses';
+                dog.currentOutfitId = 'secret_sunglasses';
+                writeGameSave();
+                updateHUD();
+            }
+        });
+
+        // 下方大跳躍按鈕支援按住增高
+        const btnJumpControl = document.getElementById('btnJumpControl');
+        btnJumpControl.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (game.state === 'TITLE') {
+                openInstructionModal();
+            } else if (game.state === 'INSTRUCTION') {
+                startIntroSequence();
+            } else if (game.state === 'PLAYING') {
+                triggerJumpStart();
+            }
+        });
+        window.addEventListener('pointerup', triggerJumpRelease);
+        window.addEventListener('pointercancel', triggerJumpRelease);
+
+        // 畫布點擊：跳躍、倒數摸摸歐告彩蛋、點擊空中台灣藍鵲彩蛋
+        canvas.addEventListener('pointerdown', (e) => {
+            if (game.isModalPaused) return;
+            e.preventDefault();
+
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = logicalWidth / Math.max(1, rect.width);
+            const scaleY = LOGICAL_HEIGHT / Math.max(1, rect.height);
+            const cx = (e.clientX - rect.left) * scaleX;
+            const cy = (e.clientY - rect.top) * scaleY;
+
+            // 倒數搖尾巴時點擊歐告 3 次解鎖墨鏡彩蛋
+            if (game.state === 'COUNTDOWN' && dog.visible) {
+                const pSize = dog.basePixelSize * dog.scaleMultiplier;
+                const dw = 24 * pSize;
+                const dh = 20 * pSize;
+                if (cx >= dog.x - 12 && cx <= dog.x + dw + 12 && cy >= dog.y - dh - 12 && cy <= dog.y + 10) {
+                    dog.countdownTapCount += 1;
+                    sound.playTailBell();
+                    floatingTexts.push({
+                        x: dog.x + 24,
+                        y: dog.y - 46,
+                        text: '♥ 摸摸頭!',
+                        color: '#fb7185',
+                        vy: -32,
+                        life: 0.6,
+                        maxLife: 0.6,
+                        big: false
+                    });
+                    if (dog.countdownTapCount >= 3) {
+                        unlockSpecialAchievement('egg_pet_dog');
+                        saveData.equippedOutfit = 'secret_sunglasses';
+                        dog.currentOutfitId = 'secret_sunglasses';
+                        writeGameSave();
+                        updateHUD();
+                    }
+                }
+                return;
+            }
+
+            if (game.state === 'PLAYING') {
+                // 檢查是否點到飛過的台灣藍鵲彩蛋
+                for (let i = 0; i < easterEggs.length; i++) {
+                    const eg = easterEggs[i];
+                    if (eg.type === 'magpie' && !eg.triggered) {
+                        if (cx >= eg.x - 12 && cx <= eg.x + eg.w + 12 && cy >= eg.y - eg.h - 14 && cy <= eg.y + 12) {
+                            eg.triggered = true;
+                            triggerMagpieEasterEgg(eg);
+                            return;
+                        }
+                    }
+                }
+                triggerJumpStart();
+            }
+        });
+
+        // 鍵盤空白鍵 / 方向鍵上 / W 控制
+        const JUMP_KEYS = new Set(['Space', 'ArrowUp', 'KeyW']);
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Escape' && !achievementModal.classList.contains('hidden')) {
+                closeAchievementModal();
+                return;
+            }
+            if (!JUMP_KEYS.has(e.code)) return;
+            if (game.isModalPaused) return;
+            e.preventDefault();
+            if (e.repeat) return;
+
+            if (game.state === 'TITLE') {
+                openInstructionModal();
+            } else if (game.state === 'INSTRUCTION') {
+                startIntroSequence();
+            } else if (game.state === 'PLAYING') {
+                triggerJumpStart();
+            } else if (game.state === 'GAMEOVER' && !gameOverOverlay.classList.contains('hidden')) {
+                startIntroSequence();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (JUMP_KEYS.has(e.code)) {
+                triggerJumpRelease();
+            }
+        });
+
+        // ==========================================
+        // 14. 啟動遊戲主迴圈
+        // ==========================================
+        let lastTime = performance.now();
+        let gameStartedLoop = false;
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+            lastTime = now;
+
+            update(dt);
+            render();
+
+            // 圖鑑開啟時持續驅動試衣間歐告動態預覽
+            if (game.isModalPaused && !achievementModal.classList.contains('hidden')) {
+                drawDogPreviewCanvas(outfitPreviewCanvas, previewOutfitId, { pose: previewPoseMode });
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function bootGame() {
+            if (gameStartedLoop) return;
+            gameStartedLoop = true;
+            initEnvironment();
+            resizeCanvas();
+            enterTitleScreen();
+            lastTime = performance.now();
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.onload = bootGame;
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            setTimeout(bootGame, 0);
+        }
+    </script>
+</body>
+</html>
