@@ -9,19 +9,45 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
     <style>
-        /* 全局復古像素街機視覺設定 */
+        /* 全局復古像素街機視覺設定（針對平板與觸控防誤觸最佳化） */
         * {
             box-sizing: border-box;
             user-select: none;
             -webkit-user-select: none;
             -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            height: 100dvh;
+            overscroll-behavior: none;
+            overflow: hidden;
         }
 
         body {
             font-family: 'DotGothic16', 'Noto Sans TC', monospace, sans-serif;
             background: radial-gradient(circle at 50% 20%, #1e293b 0%, #090d16 80%);
             color: #f8fafc;
-            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        /* 平板直向與橫向自適應畫布舞台容器（確保零變形且填滿可用空間） */
+        #canvasWrapper {
+            width: 100%;
+            height: 100%;
+            max-height: 74vw;
+            max-width: calc(100dvh * 2.05);
+        }
+
+        .touch-jump-pad {
+            touch-action: none;
+        }
+
+        .modal-scroll-area {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            touch-action: pan-y;
         }
 
         .pixel-title {
@@ -126,51 +152,51 @@
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4">
+<body class="h-[100dvh] w-full flex flex-col items-center justify-between px-2 py-1.5 sm:px-4 sm:py-2.5 md:px-6 md:py-3 overflow-hidden">
 
-    <!-- 頂部標題與狀態列 -->
-    <header class="w-full max-w-5xl mb-2 sm:mb-3 flex flex-col lg:flex-row items-center justify-between gap-2 px-1">
-        <div class="flex items-center gap-2 sm:gap-3">
-            <span id="easterEggBadge" class="inline-block w-3.5 h-3.5 sm:w-4 sm:h-4 bg-red-600 border-2 border-white shadow-[2px_2px_0_#000] cursor-pointer transition-transform active:scale-125" title="神秘紅印（連點試試？）"></span>
-            <h1 class="text-lg sm:text-2xl md:text-3xl font-bold text-amber-400 pixel-title tracking-wider">
+    <!-- 頂部標題與狀態列（平板橫向單列緊湊、直向自動雙列置中） -->
+    <header class="w-full max-w-6xl shrink-0 mb-1.5 sm:mb-2 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 px-1">
+        <div class="flex items-center gap-2 sm:gap-2.5 mx-auto xl:mx-0">
+            <span id="easterEggBadge" class="inline-block w-4 h-4 sm:w-4.5 sm:h-4.5 bg-red-600 border-2 border-white shadow-[2px_2px_0_#000] cursor-pointer transition-transform active:scale-125" title="神秘紅印（連點試試？）"></span>
+            <h1 class="text-base sm:text-xl md:text-2xl font-bold text-amber-400 pixel-title tracking-wider whitespace-nowrap">
                 【巨物犬神狂舒填充計畫】
             </h1>
         </div>
-        <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
-            <div class="bg-amber-950/90 border-2 border-amber-400 rounded-lg px-2.5 py-1 flex items-center gap-1.5 shadow">
-                <span class="text-amber-300">犬神等級:</span>
+        <div class="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 md:gap-2 text-[11px] sm:text-xs md:text-sm mx-auto xl:mx-0">
+            <div class="bg-amber-950/90 border-2 border-amber-400 rounded-lg px-2 sm:px-2.5 py-0.5 sm:py-1 flex items-center gap-1 shadow">
+                <span class="text-amber-300">等級:</span>
                 <span id="hudRankLabel" class="text-yellow-200 font-bold">Lv.1 / 20</span>
             </div>
-            <div class="bg-slate-900/90 border-2 border-slate-600 rounded-lg px-2.5 py-1 flex items-center gap-1.5 shadow">
+            <div class="bg-slate-900/90 border-2 border-slate-600 rounded-lg px-2 sm:px-2.5 py-0.5 sm:py-1 flex items-center gap-1 shadow">
                 <span class="text-emerald-300">體型:</span>
                 <span id="hudSizeLabel" class="text-white font-bold">精實歐告 (1.0x)</span>
             </div>
-            <div class="bg-slate-900/90 border-2 border-slate-600 rounded-lg px-2.5 py-1 flex items-center gap-1.5 shadow">
+            <div class="bg-slate-900/90 border-2 border-slate-600 rounded-lg px-2 sm:px-2.5 py-0.5 sm:py-1 flex items-center gap-1 shadow">
                 <span class="text-pink-300">造型:</span>
                 <span id="hudOutfitLabel" class="text-white font-bold">經典紅項圈</span>
             </div>
-            <div class="bg-slate-900/90 border-2 border-slate-600 rounded-lg px-2.5 py-1 flex items-center gap-1.5 shadow">
+            <div class="bg-slate-900/90 border-2 border-slate-600 rounded-lg px-2 sm:px-2.5 py-0.5 sm:py-1 flex items-center gap-1 shadow">
                 <span class="text-amber-300">時段:</span>
                 <span id="hudTimeLabel" class="text-white font-bold">🌤️ 早上</span>
             </div>
-            <div class="bg-slate-900/90 border-2 border-slate-600 rounded-lg px-2.5 py-1 flex items-center gap-1.5 shadow">
+            <div class="bg-slate-900/90 border-2 border-slate-600 rounded-lg px-2 sm:px-2.5 py-0.5 sm:py-1 flex items-center gap-1 shadow">
                 <span class="text-sky-300">速度:</span>
                 <span id="hudSpeedLabel" class="text-white font-bold">1.00x</span>
             </div>
         </div>
     </header>
 
-    <!-- 遊戲主舞台外框 -->
-    <main class="w-full max-w-5xl relative">
+    <!-- 遊戲主舞台外框（自適應填滿平板中間區域，不產生整頁捲動） -->
+    <main class="w-full max-w-6xl flex-1 min-h-0 flex items-center justify-center relative py-0.5">
         <!-- 畫布容器 -->
-        <div id="canvasWrapper" class="relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[68vh] rounded-xl overflow-hidden border-4 border-amber-500 shadow-[0_0_0_4px_#000,0_20px_50px_rgba(0,0,0,0.85)] bg-sky-300">
+        <div id="canvasWrapper" class="relative rounded-2xl overflow-hidden border-4 border-amber-500 shadow-[0_0_0_4px_#000,0_16px_40px_rgba(0,0,0,0.85)] bg-sky-300">
             <canvas id="gameCanvas"></canvas>
 
             <!-- 復古掃描線濾鏡 -->
             <div class="crt-scanlines absolute inset-0 z-10"></div>
 
             <!-- 遊戲內即時資訊 HUD -->
-            <div id="inGameHud" class="hidden absolute top-2.5 left-3 right-14 z-20 flex items-start justify-between pointer-events-none transition-opacity duration-300">
+            <div id="inGameHud" class="hidden absolute top-2.5 left-3 right-16 z-20 flex items-start justify-between pointer-events-none transition-opacity duration-300">
                 <!-- 左上：分數、狂舒填充條與 6000 分升等進度 -->
                 <div class="flex flex-col gap-1 bg-black/65 backdrop-blur-[1px] border-2 border-white/30 rounded-lg px-3 py-1.5">
                     <div class="flex items-baseline gap-2.5">
@@ -208,8 +234,8 @@
                 </div>
             </div>
 
-            <!-- 畫布右上角快速靜音浮動小鈕 -->
-            <button id="btnCanvasMute" class="absolute top-2.5 right-3 z-40 bg-slate-900/80 hover:bg-slate-800 border-2 border-amber-400/80 text-white text-xs sm:text-sm px-2.5 py-1 rounded-lg shadow-md cursor-pointer transition active:scale-95" title="切換音效">
+            <!-- 畫布右上角快速靜音浮動小鈕（加大觸控點擊範圍） -->
+            <button id="btnCanvasMute" class="absolute top-2.5 right-3 z-40 min-w-[42px] min-h-[38px] bg-slate-900/85 hover:bg-slate-800 border-2 border-amber-400/80 text-white text-sm sm:text-base px-2.5 py-1 rounded-xl shadow-md cursor-pointer transition active:scale-95 flex items-center justify-center" title="切換音效">
                 <span id="canvasMuteIcon">🔊</span>
             </button>
 
@@ -233,10 +259,10 @@
             </div>
 
             <!-- 狀態 1：標題畫面 Overlay (無暗色遮罩，完整呈現緩慢移動的早上台灣稻田背景) -->
-            <div id="titleOverlay" class="absolute inset-0 z-30 flex flex-col items-center justify-start pt-2.5 sm:pt-5 p-3 sm:p-4 pointer-events-none">
-                <div class="pointer-events-auto flex flex-col items-center text-center max-w-lg w-full animate-pixel-float">
+            <div id="titleOverlay" class="absolute inset-0 z-30 flex flex-col items-center justify-start pt-2 sm:pt-4 md:pt-5 p-2.5 sm:p-4 pointer-events-none overflow-y-auto">
+                <div class="pointer-events-auto flex flex-col items-center text-center max-w-xl w-full animate-pixel-float">
                     <!-- 街機風主標題牌匾 -->
-                    <div class="pixel-box rounded-2xl px-4 py-2.5 sm:px-8 sm:py-4 mb-2.5 sm:mb-3.5 bg-slate-950/80 backdrop-blur-[1px]">
+                    <div class="pixel-box rounded-2xl px-4 py-2 sm:px-7 sm:py-3.5 mb-2 sm:mb-3 bg-slate-950/80 backdrop-blur-[1px]">
                         <div class="flex items-center justify-center gap-2 mb-1">
                             <span class="text-sm sm:text-lg">🐾</span>
                             <span class="inline-block bg-red-700 text-amber-200 border-2 border-amber-300 px-2.5 py-0.5 rounded text-[10px] sm:text-xs pixel-text">
@@ -244,20 +270,20 @@
                             </span>
                             <span class="text-sm sm:text-lg">🪷</span>
                         </div>
-                        <h2 class="text-xl sm:text-3xl md:text-4xl font-bold text-amber-400 pixel-title tracking-wider leading-tight my-1">
+                        <h2 class="text-xl sm:text-3xl md:text-4xl font-bold text-amber-400 pixel-title tracking-wider leading-tight my-0.5 sm:my-1">
                             【巨物犬神<br class="sm:hidden">狂舒填充計畫】
                         </h2>
-                        <div class="mt-1 text-[11px] sm:text-xs text-emerald-300 pixel-text tracking-widest">
+                        <div class="mt-0.5 text-[10px] sm:text-xs text-emerald-300 pixel-text tracking-widest">
                             FORMOSAN GIANT DOG ‧ 24 SOLAR TERMS
                         </div>
                     </div>
 
-                    <!-- 開始與節氣成就按鈕列 -->
-                    <div class="flex flex-wrap items-center justify-center gap-2.5">
-                        <button id="btnTitleStart" class="pixel-btn text-white text-base sm:text-xl px-7 py-2.5 sm:px-9 sm:py-3 rounded-xl font-bold tracking-widest shadow-2xl">
+                    <!-- 開始與節氣成就按鈕列（針對平板手指觸控加大） -->
+                    <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
+                        <button id="btnTitleStart" class="pixel-btn text-white text-base sm:text-xl px-7 py-2.5 sm:px-9 sm:py-3.5 min-h-[48px] rounded-xl font-bold tracking-widest shadow-2xl">
                             ▶ 開始遊戲
                         </button>
-                        <button id="btnTitleAchievements" class="pixel-btn-amber pixel-btn text-white text-xs sm:text-base px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl font-bold tracking-wider shadow-xl">
+                        <button id="btnTitleAchievements" class="pixel-btn-amber pixel-btn text-white text-sm sm:text-base px-5 py-2.5 sm:px-6 sm:py-3.5 min-h-[48px] rounded-xl font-bold tracking-wider shadow-xl">
                             🏆 節氣成就圖鑑
                         </button>
                     </div>
@@ -273,25 +299,25 @@
                 </div>
             </div>
 
-            <!-- 狀態 2：遊戲說明小框 (點擊開始遊戲後彈出) -->
-            <div id="instructionOverlay" class="hidden absolute inset-0 z-30 flex items-center justify-center bg-black/45 p-3 sm:p-4">
-                <div class="pixel-box rounded-xl max-w-md w-full p-4 sm:p-5 relative animate-pop">
-                    <button id="btnCloseInstTop" class="absolute top-2.5 right-2.5 w-8 h-8 bg-red-700 hover:bg-red-600 border-2 border-amber-200 text-white rounded-md font-bold text-sm flex items-center justify-center shadow cursor-pointer" title="關閉說明並準備開跑">
+            <!-- 狀態 2：遊戲說明小框 (支援內部彈性捲動避免窄高度平板截斷) -->
+            <div id="instructionOverlay" class="hidden absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-2.5 sm:p-4 overflow-y-auto modal-scroll-area">
+                <div class="pixel-box rounded-xl max-w-lg w-full max-h-full overflow-y-auto modal-scroll-area p-3.5 sm:p-5 relative animate-pop my-auto">
+                    <button id="btnCloseInstTop" class="absolute top-2.5 right-2.5 w-10 h-10 bg-red-700 hover:bg-red-600 border-2 border-amber-200 text-white rounded-lg font-bold text-base flex items-center justify-center shadow cursor-pointer" title="關閉說明並準備開跑">
                         ✕
                     </button>
 
-                    <div class="flex items-center gap-2 mb-2.5 pr-8">
+                    <div class="flex items-center gap-2 mb-2 pr-10">
                         <span class="text-xl">📜</span>
                         <h3 class="text-base sm:text-xl font-bold text-amber-400 pixel-text">
                             狂舒填充計畫・行動說明
                         </h3>
                     </div>
 
-                    <div class="space-y-2 text-xs sm:text-sm text-slate-100 bg-slate-900/95 border-2 border-slate-700 rounded-lg p-3 mb-3.5 leading-relaxed">
+                    <div class="space-y-2 text-xs sm:text-sm text-slate-100 bg-slate-900/95 border-2 border-slate-700 rounded-lg p-2.5 sm:p-3 mb-3 leading-relaxed">
                         <div class="flex items-start gap-2">
                             <span class="text-base leading-none mt-0.5">🐾</span>
                             <div>
-                                <span class="text-emerald-300 font-bold">靈活跳躍與加速：</span>按 <span class="bg-slate-800 border border-slate-500 px-1.5 py-0.5 rounded text-amber-200">空白鍵 / ↑</span> 或點擊跳過石頭（支援<span class="text-yellow-300">長按增高</span>與<span class="text-yellow-300">二段跳</span>），<span class="text-sky-300">遊玩時間越長奔馳速度越快</span>！
+                                <span class="text-emerald-300 font-bold">平板雙手觸控跳躍：</span>輕點<span class="text-amber-200 font-bold">遊戲畫面任意處</span>、<span class="text-amber-200 font-bold">左右手跳躍大按鈕</span>或按空白鍵跳過石頭（支援<span class="text-yellow-300">長按增高</span>與<span class="text-yellow-300">二段跳</span>），<span class="text-sky-300">遊玩越久速度越快</span>！
                             </div>
                         </div>
                         <div class="flex items-start gap-2">
@@ -308,7 +334,7 @@
                         </div>
                     </div>
 
-                    <button id="btnCloseInstStart" class="pixel-btn-amber pixel-btn text-white text-sm sm:text-base px-6 py-2.5 rounded-lg w-full font-bold tracking-wider">
+                    <button id="btnCloseInstStart" class="pixel-btn-amber pixel-btn text-white text-sm sm:text-base px-6 py-3 min-h-[48px] rounded-xl w-full font-bold tracking-wider">
                         🐕 關閉說明・歐告準備進場！
                     </button>
                     <p class="text-[11px] text-center text-slate-400 mt-1.5">
@@ -317,15 +343,15 @@
                 </div>
             </div>
 
-            <!-- 狀態 5：遊戲結束結算 Overlay -->
-            <div id="gameOverOverlay" class="hidden absolute inset-0 z-30 flex items-center justify-center bg-black/70 p-4">
-                <div class="pixel-box rounded-xl max-w-md w-full p-4 sm:p-6 text-center animate-pop">
-                    <div class="text-red-400 text-xs sm:text-sm mb-1 pixel-text">MISSION INTERRUPTED ‧ AUTO SAVED</div>
-                    <h2 class="text-xl sm:text-3xl font-bold text-amber-400 pixel-title mb-3">
+            <!-- 狀態 5：遊戲結束結算 Overlay (支援彈性捲動與大尺寸平板按鈕) -->
+            <div id="gameOverOverlay" class="hidden absolute inset-0 z-30 flex items-center justify-center bg-black/70 p-2.5 sm:p-4 overflow-y-auto modal-scroll-area">
+                <div class="pixel-box rounded-xl max-w-md w-full max-h-full overflow-y-auto modal-scroll-area p-3.5 sm:p-5 text-center animate-pop my-auto">
+                    <div class="text-red-400 text-xs sm:text-sm mb-0.5 pixel-text">MISSION INTERRUPTED ‧ AUTO SAVED</div>
+                    <h2 class="text-lg sm:text-2xl md:text-3xl font-bold text-amber-400 pixel-title mb-2.5">
                         踢到田埂大石頭啦！
                     </h2>
 
-                    <div class="grid grid-cols-2 gap-2 text-left bg-slate-900/95 border-2 border-slate-700 rounded-lg p-3 mb-4 text-xs sm:text-sm">
+                    <div class="grid grid-cols-2 gap-1.5 sm:gap-2 text-left bg-slate-900/95 border-2 border-slate-700 rounded-lg p-2.5 sm:p-3 mb-3.5 text-xs sm:text-sm">
                         <div class="text-slate-400">本次得分：</div>
                         <div id="finalScoreText" class="text-right text-amber-300 font-bold text-base">0</div>
 
@@ -345,14 +371,14 @@
                         <div id="finalOutfitText" class="text-right text-pink-300 font-bold">經典紅項圈</div>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row gap-2">
-                        <button id="btnRestartGame" class="pixel-btn text-white text-xs sm:text-base px-4 py-2.5 rounded-lg flex-1 font-bold tracking-wider">
+                    <div class="flex flex-wrap sm:flex-nowrap gap-2">
+                        <button id="btnRestartGame" class="pixel-btn text-white text-sm sm:text-base px-4 py-2.5 min-h-[46px] rounded-xl w-full sm:flex-1 font-bold tracking-wider">
                             ↻ 由存檔等級重戰
                         </button>
-                        <button id="btnGameOverAch" class="pixel-btn-amber pixel-btn text-white text-xs sm:text-sm px-3.5 py-2.5 rounded-lg font-bold">
+                        <button id="btnGameOverAch" class="pixel-btn-amber pixel-btn text-white text-xs sm:text-sm px-4 py-2.5 min-h-[46px] rounded-xl flex-1 sm:flex-initial font-bold">
                             🏆 成就
                         </button>
-                        <button id="btnBackToTitle" class="pixel-btn-secondary pixel-btn text-white text-xs sm:text-sm px-3.5 py-2.5 rounded-lg font-bold">
+                        <button id="btnBackToTitle" class="pixel-btn-secondary pixel-btn text-white text-xs sm:text-sm px-4 py-2.5 min-h-[46px] rounded-xl flex-1 sm:flex-initial font-bold">
                             🏠 標題
                         </button>
                     </div>
@@ -362,8 +388,8 @@
     </main>
 
     <!-- 二十四節氣成就圖鑑 & 造型存檔管理彈窗 -->
-    <div id="achievementModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2.5 sm:p-5">
-        <div class="pixel-box rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col p-3.5 sm:p-6 relative animate-pop">
+    <div id="achievementModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 sm:p-4 md:p-6">
+        <div class="pixel-box rounded-2xl max-w-4xl w-full max-h-[92dvh] flex flex-col p-3.5 sm:p-5 relative animate-pop">
             <div class="flex items-center justify-between gap-2 pb-2.5 border-b-2 border-amber-500/40">
                 <div>
                     <h3 class="text-base sm:text-2xl font-bold text-amber-400 pixel-title">
@@ -373,7 +399,7 @@
                         自動存檔最高等級：<span id="modalSavedLevel" class="text-yellow-300 font-bold">Lv.1 / 20</span> ｜ 已解鎖成就：<span id="modalAchProgress" class="text-emerald-300 font-bold">0 / 30</span>（未觸碰之彩蛋以「?」隱藏，解鎖後方可預覽造型）
                     </p>
                 </div>
-                <button id="btnCloseAchModal" class="w-9 h-9 bg-red-700 hover:bg-red-600 border-2 border-amber-200 text-white rounded-lg font-bold text-base flex items-center justify-center cursor-pointer shrink-0">
+                <button id="btnCloseAchModal" class="w-11 h-11 bg-red-700 hover:bg-red-600 border-2 border-amber-200 text-white rounded-xl font-bold text-lg flex items-center justify-center cursor-pointer shrink-0">
                     ✕
                 </button>
             </div>
@@ -400,13 +426,13 @@
                         台灣土狗「歐告」招牌正紅項圈配金鈴鐺，精神抖擻奔馳於稻浪之間！
                     </p>
                     <div class="mt-2 flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                        <button id="btnEquipPreviewed" class="hidden px-3 py-1 rounded-lg text-xs font-bold border-2 border-yellow-300 bg-amber-600 hover:bg-amber-500 text-white cursor-pointer shadow">
+                        <button id="btnEquipPreviewed" class="hidden px-3.5 py-1.5 min-h-[38px] rounded-lg text-xs font-bold border-2 border-yellow-300 bg-amber-600 hover:bg-amber-500 text-white cursor-pointer shadow">
                             ✨ 立即穿戴此造型
                         </button>
-                        <button id="btnEquipAuto" class="px-2.5 py-1 rounded-lg border-2 border-emerald-400 bg-emerald-900/70 text-emerald-200 hover:bg-emerald-800 cursor-pointer font-bold text-xs">
+                        <button id="btnEquipAuto" class="px-3 py-1.5 min-h-[38px] rounded-lg border-2 border-emerald-400 bg-emerald-900/70 text-emerald-200 hover:bg-emerald-800 cursor-pointer font-bold text-xs">
                             🔄 隨背景節氣自動換裝
                         </button>
-                        <button id="btnEquipNone" class="px-2.5 py-1 rounded-lg border-2 border-slate-500 bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer text-xs">
+                        <button id="btnEquipNone" class="px-3 py-1.5 min-h-[38px] rounded-lg border-2 border-slate-500 bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer text-xs">
                             🐕 原生紅項圈
                         </button>
                     </div>
@@ -416,52 +442,62 @@
             <!-- 分頁切換列 -->
             <div class="flex flex-wrap items-center justify-between gap-2 my-2.5">
                 <div class="flex items-center gap-2">
-                    <button id="tabBtnSolar" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold border-2 border-amber-400 bg-amber-600 text-white cursor-pointer">
+                    <button id="tabBtnSolar" class="px-3.5 py-2 min-h-[40px] rounded-lg text-xs sm:text-sm font-bold border-2 border-amber-400 bg-amber-600 text-white cursor-pointer">
                         🌾 二十四節氣造型 (24)
                     </button>
-                    <button id="tabBtnSpecial" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold border-2 border-slate-600 bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
+                    <button id="tabBtnSpecial" class="px-3.5 py-2 min-h-[40px] rounded-lg text-xs sm:text-sm font-bold border-2 border-slate-600 bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
                         ✨ 秘境彩蛋與神格 (6)
                     </button>
                 </div>
                 <span id="modalPreviewHint" class="text-[11px] text-amber-200/90 hidden sm:inline">💡 已解鎖卡片可點擊預覽穿戴；未遇見之彩蛋呈現「?」無法預覽</span>
             </div>
 
-            <!-- 圖鑑捲動網格 -->
-            <div id="achGridContainer" class="flex-1 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+            <!-- 圖鑑捲動網格（啟用平板流暢觸控捲動） -->
+            <div id="achGridContainer" class="modal-scroll-area flex-1 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
 
             <!-- 底部存檔說明與安全雙擊重置 -->
             <div class="pt-3 mt-3 border-t-2 border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span class="text-slate-400">💾 系統已啟用自動存檔：每次升等、破紀錄或獲得節氣造型皆自動寫入本地紀錄。</span>
-                <button id="btnResetSave" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-red-950 border border-red-500/60 text-red-300 cursor-pointer transition">
+                <button id="btnResetSave" class="px-3.5 py-2 min-h-[38px] rounded-lg bg-slate-800 hover:bg-red-950 border border-red-500/60 text-red-300 cursor-pointer transition">
                     🗑️ 重置存檔紀錄
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- 畫布外部下方控制列 -->
-    <footer class="w-full max-w-5xl mt-3 sm:mt-4 flex flex-wrap items-center justify-between gap-2 sm:gap-4 px-1">
-        <div class="flex items-center gap-2 sm:gap-3 flex-1 sm:flex-initial">
-            <button id="btnJumpControl" class="pixel-btn-amber pixel-btn text-white px-5 sm:px-8 py-3 rounded-xl text-sm sm:text-base font-bold flex-1 sm:flex-initial flex items-center justify-center gap-2">
-                <span>🐾 跳躍 / 二段跳</span>
-                <span class="hidden sm:inline text-xs bg-black/30 px-2 py-0.5 rounded">[SPACE / ↑]</span>
-            </button>
-        </div>
+    <!-- 平板雙手人體工學控制列：左右對稱大拇指跳躍鍵 + 中央系統快捷列 -->
+    <footer class="w-full max-w-6xl shrink-0 mt-1.5 sm:mt-2.5 grid grid-cols-1 sm:grid-cols-12 items-center gap-2 sm:gap-3 px-1 pb-0.5">
+        <!-- 左手大拇指跳躍區（手機全寬 / 平板占左側 4 欄） -->
+        <button id="btnJumpControl" class="touch-jump-pad sm:col-span-4 pixel-btn-amber pixel-btn text-white px-4 py-3 sm:py-3.5 min-h-[52px] md:min-h-[58px] rounded-2xl text-base sm:text-base md:text-lg font-bold flex items-center justify-center gap-2 shadow-xl">
+            <span>🐾 跳躍 / 二段跳</span>
+            <span class="hidden lg:inline text-xs bg-black/30 px-2 py-0.5 rounded">[SPACE]</span>
+        </button>
 
-        <div class="flex items-center gap-2 sm:gap-2.5">
-            <button id="btnFooterAchievements" class="pixel-btn-amber pixel-btn text-white px-3 sm:px-4 py-3 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5" title="查看二十四節氣造型與成就存檔">
+        <!-- 中央功能按鈕區（平板占中間 4 欄，置中排列且加大點擊高度） -->
+        <div class="sm:col-span-4 flex items-center justify-center gap-1.5 sm:gap-2">
+            <button id="btnFooterAchievements" class="pixel-btn-amber pixel-btn text-white px-3 sm:px-3.5 py-2.5 min-h-[46px] md:min-h-[52px] rounded-xl text-xs sm:text-sm font-bold flex-1 sm:flex-initial flex items-center justify-center gap-1" title="查看二十四節氣造型與成就存檔">
                 <span>🏆</span>
-                <span>節氣成就</span>
+                <span>成就</span>
             </button>
-            <button id="btnSoundToggle" class="pixel-btn-secondary pixel-btn text-white px-3 sm:px-4 py-3 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5" title="切換 8-bit 音效">
+            <button id="btnSoundToggle" class="pixel-btn-secondary pixel-btn text-white px-3 sm:px-3.5 py-2.5 min-h-[46px] md:min-h-[52px] rounded-xl text-xs sm:text-sm font-bold flex-1 sm:flex-initial flex items-center justify-center gap-1" title="切換 8-bit 音效">
                 <span id="soundIcon">🔊</span>
-                <span id="soundLabel">音效開</span>
+                <span id="soundLabel" class="hidden md:inline">音效開</span>
             </button>
-            <button id="btnQuickRestart" class="pixel-btn text-white px-3 sm:px-4 py-3 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5" title="返回標題畫面">
+            <button id="btnFullscreenToggle" class="pixel-btn-secondary pixel-btn text-white px-3 sm:px-3.5 py-2.5 min-h-[46px] md:min-h-[52px] rounded-xl text-xs sm:text-sm font-bold flex-1 sm:flex-initial flex items-center justify-center gap-1" title="切換全螢幕遊玩">
+                <span id="fullscreenIcon">⛶</span>
+                <span class="hidden md:inline">全螢幕</span>
+            </button>
+            <button id="btnQuickRestart" class="pixel-btn text-white px-3 sm:px-3.5 py-2.5 min-h-[46px] md:min-h-[52px] rounded-xl text-xs sm:text-sm font-bold flex-1 sm:flex-initial flex items-center justify-center gap-1" title="返回標題畫面">
                 <span>🏠</span>
                 <span>標題</span>
             </button>
         </div>
+
+        <!-- 右手大拇指跳躍區（平板與橫向裝置顯示，雙手握持平板時左右手皆可輕鬆按跳） -->
+        <button id="btnJumpControlRight" class="touch-jump-pad hidden sm:flex sm:col-span-4 pixel-btn-amber pixel-btn text-white px-4 py-3 sm:py-3.5 min-h-[52px] md:min-h-[58px] rounded-2xl text-base sm:text-base md:text-lg font-bold items-center justify-center gap-2 shadow-xl">
+            <span>🐾 跳躍 / 二段跳</span>
+            <span class="hidden lg:inline text-xs bg-black/30 px-2 py-0.5 rounded">[↑]</span>
+        </button>
     </footer>
 
     <script>
@@ -1477,6 +1513,22 @@
             resizeCanvas();
             render();
         });
+
+        // 監聽平板旋轉 (orientationchange) 與容器尺寸變化，即時重繪不延遲
+        window.addEventListener('orientationchange', () => {
+            setTimeout(() => {
+                resizeCanvas();
+                render();
+            }, 80);
+        });
+
+        if (typeof ResizeObserver !== 'undefined') {
+            const wrapperObserver = new ResizeObserver(() => {
+                resizeCanvas();
+                render();
+            });
+            wrapperObserver.observe(wrapper);
+        }
 
         // ==========================================
         // 7. 遊戲流程狀態切換
@@ -3792,6 +3844,29 @@
             handleMuteToggle();
         });
 
+        // 平板全螢幕遊玩切換支援
+        const btnFullscreenToggle = document.getElementById('btnFullscreenToggle');
+        if (btnFullscreenToggle) {
+            btnFullscreenToggle.addEventListener('click', () => {
+                sound.playUiConfirm();
+                const docEl = document.documentElement;
+                const isFull = document.fullscreenElement || document.webkitFullscreenElement;
+                if (!isFull) {
+                    const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+                    if (req) {
+                        Promise.resolve(req.call(docEl)).catch(() => {
+                            showBannerToast('💡 當前預覽視窗限制全螢幕，可直接橫放或直放平板暢玩！');
+                        });
+                    } else {
+                        showBannerToast('💡 瀏覽器可直接加入主畫面享受全螢幕遊玩！');
+                    }
+                } else {
+                    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+                    if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+                }
+            });
+        }
+
         // 隱藏彩蛋 1：連點標題左上角紅印 5 次解鎖墨鏡歐告
         let badgeTapCount = 0;
         document.getElementById('easterEggBadge').addEventListener('click', () => {
@@ -3807,9 +3882,11 @@
             }
         });
 
-        // 下方大跳躍按鈕支援按住增高
+        // 下方左右雙手大跳躍按鈕皆支援按住增高與零延遲觸控
         const btnJumpControl = document.getElementById('btnJumpControl');
-        btnJumpControl.addEventListener('pointerdown', (e) => {
+        const btnJumpControlRight = document.getElementById('btnJumpControlRight');
+
+        function handleTouchJumpButtonDown(e) {
             e.preventDefault();
             if (game.state === 'TITLE') {
                 openInstructionModal();
@@ -3818,7 +3895,12 @@
             } else if (game.state === 'PLAYING') {
                 triggerJumpStart();
             }
-        });
+        }
+
+        btnJumpControl.addEventListener('pointerdown', handleTouchJumpButtonDown);
+        if (btnJumpControlRight) {
+            btnJumpControlRight.addEventListener('pointerdown', handleTouchJumpButtonDown);
+        }
         window.addEventListener('pointerup', triggerJumpRelease);
         window.addEventListener('pointercancel', triggerJumpRelease);
 
