@@ -218,6 +218,8 @@
                         </div>
                         <span id="hudAscendText" class="text-[10px] text-cyan-200 pixel-text">0/6000</span>
                     </div>
+                    <!-- 特殊道具狀態顯示列 -->
+                    <div id="hudBuffList" class="hidden flex-wrap items-center gap-1 pt-0.5"></div>
                 </div>
 
                 <!-- 右上：最高分與二段跳氣力 -->
@@ -770,6 +772,51 @@
                     });
                 } catch (e) {}
             }
+
+            playPowerUp(type) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const notes = type === 'star'
+                        ? [523.25, 659.25, 783.99, 1046.5, 1318.51]
+                        : (type === 'bomb' ? [330, 440, 587.33, 880] : [587.33, 739.99, 880, 1174.66]);
+                    notes.forEach((freq, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = type === 'star' ? 'square' : 'triangle';
+                        const t = now + idx * 0.05;
+                        osc.frequency.setValueAtTime(freq, t);
+                        gain.gain.setValueAtTime(0.14, t);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(t);
+                        osc.stop(t + 0.17);
+                    });
+                } catch (e) {}
+            }
+
+            playBombExplode() {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(160, now);
+                    osc.frequency.exponentialRampToValueAtTime(42, now + 0.18);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.005, now + 0.19);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                } catch (e) {}
+            }
         }
 
         const sound = new RetroSoundEngine();
@@ -1234,6 +1281,7 @@
         const hudJerkyCount = document.getElementById('hudJerkyCount');
         const hudAscendBar = document.getElementById('hudAscendBar');
         const hudAscendText = document.getElementById('hudAscendText');
+        const hudBuffList = document.getElementById('hudBuffList');
         const hudRankLabel = document.getElementById('hudRankLabel');
         const hudOutfitLabel = document.getElementById('hudOutfitLabel');
         const hudTimeLabel = document.getElementById('hudTimeLabel');
@@ -1381,6 +1429,13 @@
             upgradeFlashTimer: 0,
             rockSpawnTimer: 1.2,
             jerkySpawnTimer: 0.7,
+            powerUpSpawnTimer: 9.5,
+            bombTimer: 0,              // 炸彈剩餘秒數（10秒內石頭被炸飛）
+            starTimer: 0,              // 星星無敵狂吃剩餘秒數
+            starSkyBlend: 0,           // 星星無敵星空背景漸變權重 (0~1)
+            starScoreGained: 0,        // 本次星星已獲得的肉乾分數（最高3000分）
+            activeSeason: null,        // 禮物觸發的季節背景：'春' | '夏' | '秋' | '冬' | null
+            seasonScoreLeft: 0,        // 季節背景剩餘循環分數（一個循環 = 6000分）
             solarPropSpawnTimer: 8.0,
             solarCyclePool: [],        // 本次輪迴被抽中的 1~3 種節氣彩蛋清單
             solarCycleSpawnIndex: 0,   // 本次輪迴已生成的節氣彩蛋數量
@@ -1392,25 +1447,43 @@
             wagBellTimer: 0
         };
 
+        // 依季節權重抽選節氣（若處於禮物季節循環中，對應該季節的節氣彩蛋出現機率大幅提高）
+        function pickWeightedSolarTerms(count, preferredSeason, excludeIds = new Set()) {
+            const available = SOLAR_TERMS.filter(t => !excludeIds.has(t.id));
+            const picked = [];
+            const pool = [...available];
+
+            while (picked.length < count && pool.length > 0) {
+                let totalWeight = 0;
+                const weights = pool.map(t => {
+                    const unlocked = saveData.unlockedSolarTerms.includes(t.id);
+                    let w = unlocked ? 1.0 : 2.2;
+                    if (preferredSeason && t.season === preferredSeason) {
+                        w *= 6.0; // 對應季節的節氣彩蛋出現機率提高
+                    }
+                    totalWeight += w;
+                    return w;
+                });
+
+                let r = Math.random() * totalWeight;
+                let chosenIdx = 0;
+                for (let i = 0; i < weights.length; i++) {
+                    r -= weights[i];
+                    if (r <= 0) {
+                        chosenIdx = i;
+                        break;
+                    }
+                }
+                picked.push(pool[chosenIdx]);
+                pool.splice(chosenIdx, 1);
+            }
+            return picked;
+        }
+
         // 為每次輪迴（開局或每滿 6000 分升等）隨機抽取 1 ~ 3 種節氣彩蛋
         function rollCycleSolarTermQuota() {
             const quotaCount = 1 + Math.floor(Math.random() * 3); // 嚴格限制 1 ~ 3 種
-            const lockedTerms = SOLAR_TERMS.filter(t => !saveData.unlockedSolarTerms.includes(t.id));
-            const unlockedTerms = SOLAR_TERMS.filter(t => saveData.unlockedSolarTerms.includes(t.id));
-
-            // 洗牌輔助函式
-            const shuffle = (arr) => {
-                const copy = [...arr];
-                for (let i = copy.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [copy[i], copy[j]] = [copy[j], copy[i]];
-                }
-                return copy;
-            };
-
-            // 優先混入尚未遇見的節氣，再補隨機節氣，確保每輪迴不重複且只有 1~3 種
-            const candidates = [...shuffle(lockedTerms), ...shuffle(unlockedTerms)];
-            game.solarCyclePool = candidates.slice(0, quotaCount);
+            game.solarCyclePool = pickWeightedSolarTerms(quotaCount, game.activeSeason);
             game.solarCycleSpawnIndex = 0;
             game.solarPropSpawnTimer = 7.5 + Math.random() * 5.0;
         }
@@ -1445,6 +1518,7 @@
 
         let rocks = [];
         let jerkies = [];
+        let powerUps = [];
         let solarSceneries = [];
         let easterEggs = [];
         let particles = [];
@@ -1453,6 +1527,8 @@
         let clouds = [];
         let fireflies = [];
         let riceStalks = [];
+        let snowflakes = [];
+        let springPetals = [];
 
         function initEnvironment() {
             stars = [];
@@ -1491,6 +1567,30 @@
                     offset: i * 12,
                     height: 15 + (i % 4) * 3,
                     layer: i % 2
+                });
+            }
+
+            snowflakes = [];
+            for (let i = 0; i < 48; i++) {
+                snowflakes.push({
+                    x: Math.random() * 800,
+                    y: Math.random() * GROUND_Y,
+                    size: Math.random() > 0.5 ? 3 : 2,
+                    vy: 28 + Math.random() * 36,
+                    vx: -25 - Math.random() * 35,
+                    drift: Math.random() * Math.PI * 2
+                });
+            }
+
+            springPetals = [];
+            for (let i = 0; i < 28; i++) {
+                springPetals.push({
+                    x: Math.random() * 800,
+                    y: Math.random() * GROUND_Y,
+                    vy: 20 + Math.random() * 24,
+                    vx: -35 - Math.random() * 35,
+                    phase: Math.random() * Math.PI * 2,
+                    color: i % 3 === 0 ? '#fbcfe8' : (i % 3 === 1 ? '#f472b6' : '#fef08a')
                 });
             }
         }
@@ -1551,8 +1651,16 @@
             dog.scaleMultiplier = 1.0;
             dog.targetScale = 1.0;
 
+            game.bombTimer = 0;
+            game.starTimer = 0;
+            game.starSkyBlend = 0;
+            game.starScoreGained = 0;
+            game.activeSeason = null;
+            game.seasonScoreLeft = 0;
+
             rocks = [];
             jerkies = [];
+            powerUps = [];
             solarSceneries = [];
             easterEggs = [];
             particles = [];
@@ -1597,6 +1705,13 @@
             game.upgradeFlashTimer = 0;
             game.rockSpawnTimer = 1.0;
             game.jerkySpawnTimer = 0.45;
+            game.powerUpSpawnTimer = 8.5;
+            game.bombTimer = 0;
+            game.starTimer = 0;
+            game.starSkyBlend = 0;
+            game.starScoreGained = 0;
+            game.activeSeason = null;
+            game.seasonScoreLeft = 0;
             rollCycleSolarTermQuota();
             game.easterEggSpawnTimer = 11.5;
             game.introStepSoundTimer = 0;
@@ -1625,6 +1740,7 @@
 
             rocks = [];
             jerkies = [];
+            powerUps = [];
             solarSceneries = [];
             easterEggs = [];
             particles = [];
@@ -1733,8 +1849,162 @@
                 y: GROUND_Y,
                 w,
                 h,
-                type
+                type,
+                blasted: false,
+                vx: 0,
+                vy: 0
             });
+        }
+
+        function spawnPowerUp() {
+            const types = ['bomb', 'star', 'gift'];
+            const type = types[Math.floor(Math.random() * types.length)];
+            const heightOffset = 42 + Math.random() * 62;
+            powerUps.push({
+                type,
+                x: logicalWidth + 45,
+                baseY: GROUND_Y - heightOffset,
+                y: GROUND_Y - heightOffset,
+                w: 26,
+                h: 26,
+                bobOffset: Math.random() * Math.PI * 2
+            });
+        }
+
+        function blastRockAway(rk) {
+            if (rk.blasted) return;
+            rk.blasted = true;
+            rk.vx = 240 + Math.random() * 180;
+            rk.vy = -340 - Math.random() * 150;
+            sound.playBombExplode();
+            game.shakeTimer = Math.max(game.shakeTimer, 0.12);
+            game.shakeMagnitude = Math.max(game.shakeMagnitude, 4.5);
+
+            for (let i = 0; i < 12; i++) {
+                particles.push({
+                    x: rk.x + rk.w * 0.5,
+                    y: rk.y - rk.h * 0.5,
+                    vx: (Math.random() - 0.5) * 210,
+                    vy: -60 - Math.random() * 160,
+                    size: 3 + Math.random() * 3.5,
+                    color: i % 3 === 0 ? '#f97316' : (i % 3 === 1 ? '#facc15' : '#94a3b8'),
+                    life: 0.35 + Math.random() * 0.25,
+                    maxLife: 0.6
+                });
+            }
+        }
+
+        function collectPowerUp(pu) {
+            sound.playPowerUp(pu.type);
+
+            for (let i = 0; i < 18; i++) {
+                particles.push({
+                    x: pu.x + pu.w * 0.5,
+                    y: pu.y - pu.h * 0.5,
+                    vx: (Math.random() - 0.5) * 190,
+                    vy: -50 - Math.random() * 140,
+                    size: 3 + Math.random() * 3,
+                    color: pu.type === 'bomb' ? '#fb923c' : (pu.type === 'star' ? '#fde047' : '#f472b6'),
+                    life: 0.45 + Math.random() * 0.25,
+                    maxLife: 0.7
+                });
+            }
+
+            if (pu.type === 'bomb') {
+                game.bombTimer = 10.0;
+                rocks.forEach(rk => {
+                    if (!rk.blasted && rk.x < logicalWidth + 20) {
+                        blastRockAway(rk);
+                    }
+                });
+                floatingTexts.push({
+                    x: pu.x,
+                    y: pu.y - 24,
+                    text: '💣 炸彈發動！10秒石頭全炸飛！',
+                    color: '#fb923c',
+                    vy: -42,
+                    life: 1.35,
+                    maxLife: 1.35,
+                    big: true
+                });
+                showBannerToast('💣 獲得炸彈：10 秒內所有石頭通通被炸飛！', 'border-orange-400');
+            } else if (pu.type === 'star') {
+                // 清空場上石頭與零散肉乾，於前方地面排成一直線共 30 塊肉乾（免跳躍即可全吃拿滿 3000 分）
+                rocks = [];
+                jerkies = [];
+                const totalStarJerkies = 30;
+                const spacing = 32;
+                const firstX = Math.max(dog.x + 170, Math.round(dog.x + game.currentSpeed * 0.68));
+                const lineY = GROUND_Y - 16;
+
+                for (let i = 0; i < totalStarJerkies; i++) {
+                    jerkies.push({
+                        x: firstX + i * spacing,
+                        baseY: lineY,
+                        y: lineY,
+                        w: 24,
+                        h: 18,
+                        bobOffset: 0,
+                        isStarLine: true
+                    });
+                }
+
+                const totalLineDist = (firstX - dog.x) + totalStarJerkies * spacing;
+                game.starTimer = Math.max(5.8, totalLineDist / Math.max(200, game.currentSpeed) + 1.0);
+                game.starScoreGained = 0;
+
+                floatingTexts.push({
+                    x: pu.x,
+                    y: pu.y - 24,
+                    text: '⭐ 璀璨星空・七彩金光無敵！直線肉乾3000分!',
+                    color: '#fde047',
+                    vy: -42,
+                    life: 1.5,
+                    maxLife: 1.5,
+                    big: true
+                });
+                showBannerToast('⭐ 無敵星星：切換星空背景＋七彩金光無敵，前方直線肉乾免跳躍全吃拿 3000 分！', 'border-yellow-300');
+            } else if (pu.type === 'gift') {
+                const seasons = ['春', '夏', '秋', '冬'];
+                const candidates = seasons.filter(s => s !== game.activeSeason);
+                const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+                game.activeSeason = chosen;
+                game.seasonScoreLeft = 6000; // 持續一個完整循環 (6000分)
+
+                // 提高該季節節氣彩蛋於本輪迴出現機率（同時維持每輪迴 1~3 種上限）
+                const alreadySpawnedIds = new Set(
+                    game.solarCyclePool.slice(0, game.solarCycleSpawnIndex).map(t => t.id)
+                );
+                let targetPoolSize = Math.max(game.solarCyclePool.length, Math.min(3, game.solarCycleSpawnIndex + 1));
+                const remainingSlots = Math.max(0, targetPoolSize - game.solarCycleSpawnIndex);
+                if (remainingSlots > 0) {
+                    const weightedRest = pickWeightedSolarTerms(remainingSlots, chosen, alreadySpawnedIds);
+                    game.solarCyclePool = [
+                        ...game.solarCyclePool.slice(0, game.solarCycleSpawnIndex),
+                        ...weightedRest
+                    ];
+                    game.solarPropSpawnTimer = Math.min(game.solarPropSpawnTimer, 4.5);
+                }
+
+                const seasonDescMap = {
+                    '春': '🌸 春季繁花盛開・春季節氣機率UP！',
+                    '夏': '🌳 夏季綠樹成蔭・夏季節氣機率UP！',
+                    '秋': '🌾 秋季黃金稻浪・秋季節氣機率UP！',
+                    '冬': '❄️ 冬季瑞雪飄落・冬季節氣機率UP！'
+                };
+                floatingTexts.push({
+                    x: pu.x,
+                    y: pu.y - 24,
+                    text: `🎁 季節禮物：${seasonDescMap[chosen]}`,
+                    color: '#f9a8d4',
+                    vy: -42,
+                    life: 1.5,
+                    maxLife: 1.5,
+                    big: true
+                });
+                showBannerToast(`🎁 驚喜禮物：背景切換為【${chosen}季】一個循環！${seasonDescMap[chosen]}`, 'border-pink-400');
+            }
+            updateHUD();
         }
 
         function spawnJerkyPattern() {
@@ -1835,7 +2105,17 @@
         }
 
         function addScoreAndCheckMilestones(points) {
+            if (points <= 0) return;
             game.score += points;
+
+            if (game.activeSeason && game.seasonScoreLeft > 0) {
+                game.seasonScoreLeft = Math.max(0, game.seasonScoreLeft - points);
+                if (game.seasonScoreLeft === 0) {
+                    const endedSeason = game.activeSeason;
+                    game.activeSeason = null;
+                    showBannerToast(`🍃 【${endedSeason}季】背景循環完成，回歸常態田野！`, 'border-emerald-400');
+                }
+            }
 
             const targetMilestones = Math.floor(game.score / 1000);
             while (game.thousandMilestones < targetMilestones) {
@@ -1852,6 +2132,16 @@
         }
 
         function collectJerky(jerky) {
+            let gain = 100;
+            if (game.starTimer > 0) {
+                const remainCap = Math.max(0, 3000 - game.starScoreGained);
+                gain = Math.min(100, remainCap);
+                game.starScoreGained += gain;
+                if (game.starScoreGained >= 3000) {
+                    game.starTimer = Math.min(game.starTimer, 0.65);
+                }
+            }
+
             game.jerkyEaten += 1;
             dog.eatMouthTimer = 0.25;
             sound.playJerky();
@@ -1869,18 +2159,19 @@
                 });
             }
 
-            floatingTexts.push({
-                x: jerky.x,
-                y: jerky.y - 20,
-                text: '+100 肉乾!',
-                color: '#fde047',
-                vy: -55,
-                life: 0.85,
-                maxLife: 0.85,
-                big: false
-            });
-
-            addScoreAndCheckMilestones(100);
+            if (gain > 0) {
+                floatingTexts.push({
+                    x: jerky.x,
+                    y: jerky.y - 20,
+                    text: game.starTimer > 0 ? `+${gain} ⭐狂吃!` : '+100 肉乾!',
+                    color: game.starTimer > 0 ? '#fef08a' : '#fde047',
+                    vy: -55,
+                    life: 0.85,
+                    maxLife: 0.85,
+                    big: false
+                });
+                addScoreAndCheckMilestones(gain);
+            }
         }
 
         function triggerThousandMilestone(milestoneCount) {
@@ -2009,7 +2300,32 @@
             hudSizeLabel.textContent = `${titleName} (${dog.targetScale.toFixed(1)}x)`;
             if (hudOutfitLabel) hudOutfitLabel.textContent = getOutfitDisplayName(dog.currentOutfitId);
             hudSpeedLabel.textContent = `${game.speedMultiplier.toFixed(2)}x`;
+            updateBuffHUD();
             updateJumpDots();
+        }
+
+        function updateBuffHUD() {
+            if (!hudBuffList) return;
+            const badges = [];
+            if (game.bombTimer > 0) {
+                badges.push(`<span class="bg-orange-950/90 border border-orange-400 text-orange-200 text-[10px] px-1.5 py-0.5 rounded pixel-text">💣炸飛 ${game.bombTimer.toFixed(1)}s</span>`);
+            }
+            if (game.starTimer > 0) {
+                badges.push(`<span class="bg-yellow-950/90 border border-yellow-300 text-yellow-200 text-[10px] px-1.5 py-0.5 rounded pixel-text">⭐七彩無敵 ${game.starScoreGained}/3000</span>`);
+            }
+            if (game.activeSeason && game.seasonScoreLeft > 0) {
+                const sIcon = { '春': '🌸', '夏': '🌳', '秋': '🌾', '冬': '❄️' }[game.activeSeason] || '🎁';
+                badges.push(`<span class="bg-pink-950/90 border border-pink-400 text-pink-200 text-[10px] px-1.5 py-0.5 rounded pixel-text">${sIcon}${game.activeSeason}季 ${game.seasonScoreLeft}</span>`);
+            }
+            if (badges.length > 0) {
+                hudBuffList.innerHTML = badges.join('');
+                hudBuffList.classList.remove('hidden');
+                hudBuffList.classList.add('flex');
+            } else {
+                hudBuffList.innerHTML = '';
+                hudBuffList.classList.add('hidden');
+                hudBuffList.classList.remove('flex');
+            }
         }
 
         function handleGameOver() {
@@ -2228,19 +2544,102 @@
                 dog.animFrameIdx = Math.floor(dog.animTimer) % 3;
             }
 
-            // 生成石頭、肉乾、二十四節氣景觀（每輪迴限 1~3 種）與彩蛋
-            game.rockSpawnTimer -= dt;
-            if (game.rockSpawnTimer <= 0) {
-                spawnRock();
-                const minGap = Math.max(0.48, 1.32 / Math.sqrt(game.speedMultiplier));
-                const maxGap = Math.max(0.86, 2.15 / Math.sqrt(game.speedMultiplier));
-                game.rockSpawnTimer = minGap + Math.random() * (maxGap - minGap);
+            // 生成石頭、肉乾、二十四節氣景觀（每輪迴限 1~3 種）與彩蛋（星星無敵期間不生成且不顯示石頭）
+            if (game.starTimer > 0) {
+                rocks = [];
+                game.rockSpawnTimer = 0.9;
+            } else {
+                game.rockSpawnTimer -= dt;
+                if (game.rockSpawnTimer <= 0) {
+                    spawnRock();
+                    const minGap = Math.max(0.48, 1.32 / Math.sqrt(game.speedMultiplier));
+                    const maxGap = Math.max(0.86, 2.15 / Math.sqrt(game.speedMultiplier));
+                    game.rockSpawnTimer = minGap + Math.random() * (maxGap - minGap);
+                }
             }
 
-            game.jerkySpawnTimer -= dt;
-            if (game.jerkySpawnTimer <= 0) {
-                spawnJerkyPattern();
-                game.jerkySpawnTimer = 0.72 + Math.random() * 0.68;
+            // 星星無敵期間暫停隨機肉乾生成，維持前方乾淨的一直線 30 塊肉乾
+            if (game.starTimer > 0) {
+                game.jerkySpawnTimer = 0.65;
+            } else {
+                game.jerkySpawnTimer -= dt;
+                if (game.jerkySpawnTimer <= 0) {
+                    spawnJerkyPattern();
+                    game.jerkySpawnTimer = 0.72 + Math.random() * 0.68;
+                }
+            }
+
+            // 特殊道具（炸彈、星星、禮物）定時生成
+            game.powerUpSpawnTimer -= dt;
+            if (game.powerUpSpawnTimer <= 0) {
+                spawnPowerUp();
+                game.powerUpSpawnTimer = 9.5 + Math.random() * 5.0;
+            }
+
+            // 道具 1：炸彈 10 秒倒數（畫面內石頭自動被炸飛）
+            if (game.bombTimer > 0) {
+                game.bombTimer = Math.max(0, game.bombTimer - dt);
+                rocks.forEach(rk => {
+                    if (!rk.blasted && rk.x < logicalWidth - 24) {
+                        blastRockAway(rk);
+                    }
+                });
+                updateBuffHUD();
+            }
+
+            // 道具 2：星星七彩金光無敵狀態與星空背景過渡
+            if (game.starTimer > 0) {
+                game.starTimer = Math.max(0, game.starTimer - dt);
+                // 確保直線肉乾尚未全數通過歐告前，無敵與星空狀態不會提前結束
+                const hasStarLineAhead = jerkies.some(jk => jk.isStarLine && jk.x + jk.w >= dog.x);
+                if (hasStarLineAhead && game.starScoreGained < 3000) {
+                    game.starTimer = Math.max(game.starTimer, 0.55);
+                }
+
+                // 奔馳時散發七彩金光星塵軌跡
+                if (Math.random() < 0.65) {
+                    const rainbowGold = ['#fde047', '#facc15', '#f472b6', '#38bdf8', '#4ade80', '#c084fc', '#fb923c'];
+                    const pSize = dog.basePixelSize * dog.scaleMultiplier;
+                    particles.push({
+                        x: dog.x + Math.random() * (18 * pSize),
+                        y: dog.y - 4 - Math.random() * (14 * pSize),
+                        vx: -60 - Math.random() * 80,
+                        vy: -20 - Math.random() * 45,
+                        size: 2.5 + Math.random() * 2.5,
+                        color: rainbowGold[Math.floor(Math.random() * rainbowGold.length)],
+                        life: 0.3 + Math.random() * 0.2,
+                        maxLife: 0.5
+                    });
+                }
+                updateBuffHUD();
+            }
+
+            const targetStarSky = game.starTimer > 0 ? 1 : 0;
+            game.starSkyBlend = lerp(game.starSkyBlend, targetStarSky, Math.min(1, dt * (game.starTimer > 0 ? 5.5 : 2.6)));
+
+            // 禮物季節粒子動態（春天花瓣、冬天下雪）
+            if (game.activeSeason === '冬') {
+                snowflakes.forEach(sf => {
+                    sf.drift += dt * 2.4;
+                    sf.x += (sf.vx + Math.sin(sf.drift) * 14) * dt;
+                    sf.y += sf.vy * dt;
+                    if (sf.y > GROUND_Y) {
+                        sf.y = -6;
+                        sf.x = Math.random() * (logicalWidth + 80);
+                    }
+                    if (sf.x < -10) sf.x = logicalWidth + 20;
+                });
+            } else if (game.activeSeason === '春') {
+                springPetals.forEach(pt => {
+                    pt.phase += dt * 3.2;
+                    pt.x += (pt.vx + Math.sin(pt.phase) * 18) * dt;
+                    pt.y += pt.vy * dt;
+                    if (pt.y > GROUND_Y) {
+                        pt.y = -6;
+                        pt.x = Math.random() * (logicalWidth + 80);
+                    }
+                    if (pt.x < -10) pt.x = logicalWidth + 20;
+                });
             }
 
             if (game.solarCycleSpawnIndex < game.solarCyclePool.length) {
@@ -2360,11 +2759,32 @@
                 }
             }
 
-            // 更新肉乾並檢測吃肉乾
+            // 更新特殊道具並檢測拾取
+            for (let i = powerUps.length - 1; i >= 0; i--) {
+                const pu = powerUps[i];
+                pu.x -= game.currentSpeed * dt;
+                pu.y = pu.baseY + Math.sin(game.elapsedTime * 6 + pu.bobOffset) * 5;
+
+                const puBox = { x: pu.x, y: pu.y - pu.h, w: pu.w, h: pu.h };
+                if (rectOverlap(eatBox, puBox)) {
+                    collectPowerUp(pu);
+                    powerUps.splice(i, 1);
+                    continue;
+                }
+                if (pu.x + pu.w < -45) {
+                    powerUps.splice(i, 1);
+                }
+            }
+
+            // 更新肉乾並檢測吃肉乾（星星直線肉乾保持水平一直線，地面奔跑免跳躍即可全吃）
             for (let i = jerkies.length - 1; i >= 0; i--) {
                 const jk = jerkies[i];
                 jk.x -= game.currentSpeed * dt;
-                jk.y = jk.baseY + Math.sin(game.elapsedTime * 5.5 + jk.bobOffset) * 4.5;
+                if (jk.isStarLine) {
+                    jk.y = jk.baseY;
+                } else {
+                    jk.y = jk.baseY + Math.sin(game.elapsedTime * 5.5 + jk.bobOffset) * 4.5;
+                }
 
                 const jkBox = { x: jk.x, y: jk.y - jk.h, w: jk.w, h: jk.h };
                 if (rectOverlap(eatBox, jkBox)) {
@@ -2377,9 +2797,19 @@
                 }
             }
 
-            // 更新石頭並檢測碰撞
+            // 更新石頭並檢測碰撞（炸彈炸飛或星星無敵狀態撞飛石頭）
             for (let i = rocks.length - 1; i >= 0; i--) {
                 const rk = rocks[i];
+                if (rk.blasted) {
+                    rk.x += rk.vx * dt;
+                    rk.y += rk.vy * dt;
+                    rk.vy += 960 * dt;
+                    if (rk.x > logicalWidth + 120 || rk.y > LOGICAL_HEIGHT + 80) {
+                        rocks.splice(i, 1);
+                    }
+                    continue;
+                }
+
                 rk.x -= game.currentSpeed * dt;
 
                 const rkBox = {
@@ -2390,6 +2820,10 @@
                 };
 
                 if (rectOverlap(hurtBox, rkBox)) {
+                    if (game.bombTimer > 0 || game.starTimer > 0) {
+                        blastRockAway(rk);
+                        continue;
+                    }
                     handleGameOver();
                     return;
                 }
@@ -2406,18 +2840,45 @@
             const pA = TIME_PHASES[game.prevPhaseIndex];
             const pB = TIME_PHASES[game.phaseIndex];
             const t = game.phaseBlend;
+            const sb = game.starSkyBlend || 0;
+
+            const blendArr = (a, b, k) => [
+                lerp(a[0], b[0], k),
+                lerp(a[1], b[1], k),
+                lerp(a[2], b[2], k)
+            ];
+            const toRgb = (arr) => `rgb(${Math.round(arr[0])},${Math.round(arr[1])},${Math.round(arr[2])})`;
+
+            let skyTopArr = blendArr(pA.skyTop, pB.skyTop, t);
+            let skyBottomArr = blendArr(pA.skyBottom, pB.skyBottom, t);
+            let mFarArr = blendArr(pA.mountainFar, pB.mountainFar, t);
+            let mNearArr = blendArr(pA.mountainNear, pB.mountainNear, t);
+
+            // 吃到星星時背景轉為深邃璀璨星空配色
+            if (sb > 0.005) {
+                skyTopArr = blendArr(skyTopArr, [5, 8, 28], sb);
+                skyBottomArr = blendArr(skyBottomArr, [26, 20, 68], sb);
+                mFarArr = blendArr(mFarArr, [18, 24, 58], sb * 0.85);
+                mNearArr = blendArr(mNearArr, [14, 32, 48], sb * 0.85);
+            }
+
+            // 禮物「秋天」效果：稻田轉為豐收金黃色
+            const isAutumn = game.activeSeason === '秋';
+            const paddyBack = isAutumn ? 'rgb(180, 118, 14)' : lerpColorRGB(pA.paddyBack, pB.paddyBack, t);
+            const paddyFront = isAutumn ? 'rgb(234, 179, 8)' : lerpColorRGB(pA.paddyFront, pB.paddyFront, t);
+            const stalkTip = isAutumn ? 'rgb(254, 240, 138)' : lerpColorRGB(pA.stalkTip, pB.stalkTip, t);
 
             return {
-                skyTop: lerpColorRGB(pA.skyTop, pB.skyTop, t),
-                skyBottom: lerpColorRGB(pA.skyBottom, pB.skyBottom, t),
-                mountainFar: lerpColorRGB(pA.mountainFar, pB.mountainFar, t),
-                mountainNear: lerpColorRGB(pA.mountainNear, pB.mountainNear, t),
-                paddyBack: lerpColorRGB(pA.paddyBack, pB.paddyBack, t),
-                paddyFront: lerpColorRGB(pA.paddyFront, pB.paddyFront, t),
-                stalkTip: lerpColorRGB(pA.stalkTip, pB.stalkTip, t),
+                skyTop: toRgb(skyTopArr),
+                skyBottom: toRgb(skyBottomArr),
+                mountainFar: toRgb(mFarArr),
+                mountainNear: toRgb(mNearArr),
+                paddyBack,
+                paddyFront,
+                stalkTip,
                 dirtTop: lerpColorRGB(pA.dirtTop, pB.dirtTop, t),
                 dirtBottom: lerpColorRGB(pA.dirtBottom, pB.dirtBottom, t),
-                starAlpha: lerp(pA.starAlpha, pB.starAlpha, t),
+                starAlpha: Math.max(lerp(pA.starAlpha, pB.starAlpha, t), sb),
                 phase: pB
             };
         }
@@ -2446,10 +2907,16 @@
 
             // 4. 台灣紅磚農舍與水泥電線桿
             drawFarmhouses(phase);
+            if (game.activeSeason === '夏') {
+                drawSeasonSummerTrees();
+            }
             drawPowerPoles();
 
             // 5. 雙層稻田與隨風搖曳稻穗
             drawRicePaddyFields(palette);
+            if (game.activeSeason === '春') {
+                drawSeasonSpringFlowers();
+            }
 
             // 6. 二十四節氣背景奇景與秘境彩蛋
             solarSceneries.forEach(sc => drawSolarTermScenery(sc));
@@ -2462,10 +2929,16 @@
 
             // 8. 田埂泥土跑道
             drawDirtTrack(palette);
+            if (game.activeSeason === '冬') {
+                drawSeasonWinterSnow();
+            }
 
-            // 9. 炭烤肉乾與田埂大石頭
+            // 9. 特殊道具、炭烤肉乾與田埂大石頭（星星期間不顯示石頭）
+            powerUps.forEach(pu => drawPixelPowerUp(pu));
             jerkies.forEach(jk => drawPixelJerky(jk));
-            rocks.forEach(rk => drawPixelRock(rk));
+            if (game.starTimer <= 0) {
+                rocks.forEach(rk => drawPixelRock(rk));
+            }
 
             // 10. 紅項圈黑色台灣土狗主角
             if (dog.visible) {
@@ -2496,6 +2969,47 @@
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, logicalWidth, GROUND_Y);
 
+            const sb = game.starSkyBlend || 0;
+
+            // 星星道具專屬：璀璨銀河星雲與流星雨星空特效
+            if (sb > 0.04) {
+                ctx.fillStyle = `rgba(139, 92, 246, ${0.14 * sb})`;
+                ctx.fillRect(0, Math.floor(GROUND_Y * 0.16), logicalWidth, Math.floor(GROUND_Y * 0.28));
+                ctx.fillStyle = `rgba(56, 189, 248, ${0.11 * sb})`;
+                ctx.fillRect(0, Math.floor(GROUND_Y * 0.24), logicalWidth, Math.floor(GROUND_Y * 0.16));
+
+                const nowMs = performance.now();
+                const starColors = ['#fef08a', '#f472b6', '#38bdf8', '#ffffff', '#c084fc', '#4ade80'];
+                for (let i = 0; i < 28; i++) {
+                    const sx = Math.floor(((i * 97 + nowMs * 0.02) % logicalWidth));
+                    const sy = Math.floor(14 + ((i * 53) % Math.floor(GROUND_Y * 0.68)));
+                    const pulse = 0.45 + 0.55 * Math.abs(Math.sin(nowMs * 0.005 + i));
+                    ctx.globalAlpha = sb * pulse;
+                    ctx.fillStyle = starColors[i % starColors.length];
+                    const sz = i % 4 === 0 ? 3 : 2;
+                    ctx.fillRect(sx, sy, sz, sz);
+                    if (i % 5 === 0) {
+                        ctx.fillRect(sx - 2, sy + 1, sz + 4, 1);
+                        ctx.fillRect(sx + 1, sy - 2, 1, sz + 4);
+                    }
+                }
+
+                // 劃過夜空的金色流星
+                for (let m = 0; m < 3; m++) {
+                    const cycle = ((nowMs * 0.28 + m * 310) % (logicalWidth + 220));
+                    const mx = logicalWidth + 80 - cycle;
+                    const my = 22 + m * 36 + cycle * 0.12;
+                    ctx.globalAlpha = sb * 0.85;
+                    ctx.fillStyle = '#fef08a';
+                    ctx.fillRect(Math.floor(mx), Math.floor(my), 4, 3);
+                    ctx.fillStyle = 'rgba(253, 224, 71, 0.45)';
+                    ctx.fillRect(Math.floor(mx + 4), Math.floor(my - 2), 14, 2);
+                    ctx.fillStyle = 'rgba(125, 211, 252, 0.25)';
+                    ctx.fillRect(Math.floor(mx + 18), Math.floor(my - 4), 16, 2);
+                }
+                ctx.globalAlpha = 1.0;
+            }
+
             // 星空
             if (palette.starAlpha > 0.02) {
                 stars.forEach(st => {
@@ -2510,26 +3024,31 @@
                 });
             }
 
-            // 太陽或月亮
+            // 太陽或月亮（進入星星星空模式時淡出白晝烈日，改顯星月微光）
             const cx = Math.floor(logicalWidth * phase.sunPos.xRatio);
             const cy = Math.floor(GROUND_Y * phase.sunPos.yRatio);
-            if (phase.isMoon) {
+            if (phase.isMoon || sb > 0.55) {
+                ctx.globalAlpha = phase.isMoon ? 1.0 : Math.min(1, (sb - 0.55) * 2.2);
                 ctx.fillStyle = 'rgba(254, 249, 195, 0.16)';
                 ctx.fillRect(cx - 22, cy - 22, 44, 44);
-                ctx.fillStyle = phase.sunColor;
+                ctx.fillStyle = '#fef9c3';
                 ctx.fillRect(cx - 14, cy - 14, 28, 28);
                 ctx.fillStyle = palette.skyTop;
                 ctx.fillRect(cx - 4, cy - 16, 20, 22);
+                ctx.globalAlpha = 1.0;
             } else {
+                ctx.globalAlpha = Math.max(0, 1 - sb * 1.8);
                 ctx.fillStyle = 'rgba(254, 240, 138, 0.22)';
                 ctx.fillRect(cx - 24, cy - 24, 48, 48);
                 ctx.fillStyle = phase.sunColor;
                 ctx.fillRect(cx - 15, cy - 15, 30, 30);
+                ctx.globalAlpha = 1.0;
             }
         }
 
         function drawClouds(phase) {
-            ctx.fillStyle = phase.cloudColor;
+            const sb = game.starSkyBlend || 0;
+            ctx.fillStyle = sb > 0.35 ? 'rgba(51, 65, 115, 0.34)' : phase.cloudColor;
             clouds.forEach(c => {
                 const x = Math.floor(c.x);
                 const y = Math.floor(c.y);
@@ -2710,8 +3229,8 @@
             const x = Math.floor(jk.x);
             const y = Math.floor(jk.y - jk.h);
 
-            // 發光外框提示
-            ctx.fillStyle = 'rgba(253, 224, 71, 0.24)';
+            // 發光外框提示（星星直線肉乾帶有閃耀金光框）
+            ctx.fillStyle = jk.isStarLine ? 'rgba(250, 204, 21, 0.45)' : 'rgba(253, 224, 71, 0.24)';
             ctx.fillRect(x - 2, y - 2, jk.w + 4, jk.h + 4);
 
             // 炭烤肉乾本體
@@ -2727,6 +3246,143 @@
             ctx.fillRect(x + 13, y + 4, 2, jk.h - 8);
             ctx.fillStyle = '#fef08a';
             ctx.fillRect(x + 5, y + 4, 3, 2);
+        }
+
+        function drawPixelPowerUp(pu) {
+            const x = Math.floor(pu.x);
+            const y = Math.floor(pu.y - pu.h);
+            const pulse = 0.25 + 0.15 * Math.sin(performance.now() * 0.01 + pu.bobOffset);
+
+            if (pu.type === 'bomb') {
+                // 橘紅閃爍外光暈
+                ctx.fillStyle = `rgba(251, 146, 60, ${pulse})`;
+                ctx.fillRect(x - 3, y - 3, pu.w + 6, pu.h + 6);
+                // 像素黑色炸彈球體
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(x + 4, y + 6, 18, 18);
+                ctx.fillRect(x + 2, y + 9, 22, 12);
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(x + 6, y + 9, 5, 5);
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(x + 7, y + 10, 3, 3);
+                // 炸彈頂蓋與引信火花
+                ctx.fillStyle = '#64748b';
+                ctx.fillRect(x + 10, y + 3, 6, 3);
+                ctx.fillStyle = '#d97706';
+                ctx.fillRect(x + 13, y, 4, 3);
+                const spark = Math.floor(performance.now() / 90) % 2 === 0;
+                ctx.fillStyle = spark ? '#fef08a' : '#ef4444';
+                ctx.fillRect(x + 16, y - 3, 5, 5);
+            } else if (pu.type === 'star') {
+                // 耀眼無敵金星光暈
+                ctx.fillStyle = `rgba(254, 240, 138, ${pulse + 0.12})`;
+                ctx.fillRect(x - 4, y - 4, pu.w + 8, pu.h + 8);
+                // 像素五角星
+                ctx.fillStyle = '#b45309';
+                ctx.fillRect(x + 10, y, 6, 24);
+                ctx.fillRect(x + 2, y + 8, 22, 7);
+                ctx.fillRect(x + 5, y + 15, 16, 7);
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(x + 11, y + 2, 4, 20);
+                ctx.fillRect(x + 4, y + 9, 18, 5);
+                ctx.fillRect(x + 6, y + 14, 14, 6);
+                ctx.fillRect(x + 5, y + 19, 5, 4);
+                ctx.fillRect(x + 16, y + 19, 5, 4);
+                // 星星雙眼與高光
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(x + 11, y + 4, 2, 3);
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(x + 10, y + 10, 2, 4);
+                ctx.fillRect(x + 14, y + 10, 2, 4);
+            } else if (pu.type === 'gift') {
+                // 粉色節慶禮物盒光暈
+                ctx.fillStyle = `rgba(244, 114, 182, ${pulse})`;
+                ctx.fillRect(x - 3, y - 3, pu.w + 6, pu.h + 6);
+                // 紅色禮盒主體
+                ctx.fillStyle = '#991b1b';
+                ctx.fillRect(x + 3, y + 7, 20, 17);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(x + 4, y + 8, 18, 15);
+                // 盒蓋
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(x + 2, y + 5, 22, 5);
+                // 金色十字緞帶與蝴蝶結
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(x + 11, y + 5, 4, 19);
+                ctx.fillRect(x + 4, y + 13, 18, 4);
+                ctx.fillRect(x + 7, y + 1, 4, 4);
+                ctx.fillRect(x + 15, y + 1, 4, 4);
+                ctx.fillStyle = '#fef08a';
+                ctx.fillRect(x + 11, y + 3, 4, 3);
+            }
+        }
+
+        // 禮物季節背景渲染：夏天濃密綠樹、春天繁花飛舞、冬天飄雪覆霜
+        function drawSeasonSummerTrees() {
+            const scroll = Math.floor(game.worldDistance * 0.30);
+            const spacing = 145;
+            const baseY = GROUND_Y - 48;
+
+            for (let gx = -spacing; gx < logicalWidth + spacing * 2; gx += spacing) {
+                const idx = Math.floor((gx + scroll) / spacing);
+                const tx = idx * spacing - scroll + 32;
+                const tall = (Math.abs(idx * 17) % 2) * 10;
+
+                // 樹幹
+                ctx.fillStyle = '#5c3a21';
+                ctx.fillRect(tx + 14, baseY - 18 - tall, 7, 20 + tall);
+                // 盛夏翠綠多層樹冠
+                ctx.fillStyle = '#14532d';
+                ctx.fillRect(tx, baseY - 38 - tall, 36, 22);
+                ctx.fillStyle = '#15803d';
+                ctx.fillRect(tx + 4, baseY - 46 - tall, 28, 22);
+                ctx.fillStyle = '#22c55e';
+                ctx.fillRect(tx + 8, baseY - 50 - tall, 20, 12);
+                ctx.fillStyle = '#86efac';
+                ctx.fillRect(tx + 10, baseY - 48 - tall, 8, 4);
+            }
+        }
+
+        function drawSeasonSpringFlowers() {
+            const scroll = Math.floor(game.worldDistance * 0.82);
+            const spacing = 32;
+
+            for (let gx = -spacing; gx < logicalWidth + spacing * 2; gx += spacing) {
+                const idx = Math.floor((gx + scroll) / spacing);
+                const fx = idx * spacing - scroll;
+                const colorIdx = Math.abs(idx * 13) % 4;
+                const flowerColors = ['#f472b6', '#facc15', '#fb7185', '#c084fc'];
+                const fy = GROUND_Y - 8 - (Math.abs(idx * 7) % 16);
+
+                ctx.fillStyle = '#15803d';
+                ctx.fillRect(fx + 2, fy + 4, 2, GROUND_Y - fy - 3);
+                ctx.fillStyle = flowerColors[colorIdx];
+                ctx.fillRect(fx, fy, 6, 6);
+                ctx.fillStyle = '#fef9c3';
+                ctx.fillRect(fx + 2, fy + 2, 2, 2);
+            }
+
+            // 飛舞春櫻花瓣
+            springPetals.forEach(pt => {
+                ctx.fillStyle = pt.color;
+                ctx.fillRect(Math.floor(pt.x), Math.floor(pt.y), 4, 3);
+            });
+        }
+
+        function drawSeasonWinterSnow() {
+            // 田埂薄雪覆蓋
+            ctx.fillStyle = 'rgba(241, 245, 249, 0.82)';
+            ctx.fillRect(0, GROUND_Y, logicalWidth, 4);
+            const snowScroll = Math.floor(game.worldDistance) % 28;
+            for (let x = -snowScroll; x < logicalWidth + 28; x += 28) {
+                ctx.fillRect(x + 4, GROUND_Y + 4, 14, 2);
+            }
+
+            // 漫天像素雪花
+            snowflakes.forEach(sf => {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.fillRect(Math.floor(sf.x), Math.floor(sf.y), sf.size, sf.size);
+            });
         }
 
         function drawPixelRock(rk) {
@@ -3026,8 +3682,55 @@
                 Math.max(4, Math.floor(4 * dog.scaleMultiplier))
             );
 
-            // 神格靈氣光暈
-            if (game.bodyStage >= 2 || game.dogLevel >= 2) {
+            // 神格靈氣光暈（或無敵星星七彩金光護體）
+            if (game.starTimer > 0) {
+                const rainbowPalette = [
+                    'rgba(250, 204, 21, 0.62)',  // 耀眼純金
+                    'rgba(239, 68, 68, 0.52)',   // 赤紅
+                    'rgba(249, 115, 22, 0.52)',  // 橙光
+                    'rgba(253, 224, 71, 0.65)',  // 燦金黃
+                    'rgba(74, 222, 128, 0.52)',  // 翠綠
+                    'rgba(56, 189, 248, 0.55)',  // 天青藍
+                    'rgba(168, 85, 247, 0.52)',  // 紫霞
+                    'rgba(244, 114, 182, 0.52)'  // 霓虹粉
+                ];
+                const tick = Math.floor(performance.now() / 55);
+                const goldPad = Math.ceil(pSize * 1.65);
+                const innerPad = Math.ceil(pSize * 0.95);
+
+                // 外層耀眼金光護盾
+                ctx.fillStyle = 'rgba(250, 204, 21, 0.24)';
+                for (let r = 0; r < matrix.length; r += 2) {
+                    const row = matrix[r];
+                    for (let c = 0; c < row.length; c += 2) {
+                        if (row[c] !== '.') {
+                            ctx.fillRect(
+                                Math.floor(startX + c * pSize - goldPad),
+                                Math.floor(startY + r * pSize - goldPad),
+                                Math.ceil(pSize * 2 + goldPad * 2),
+                                Math.ceil(pSize * 2 + goldPad * 2)
+                            );
+                        }
+                    }
+                }
+
+                // 內層流轉七彩金光靈氣
+                for (let r = 0; r < matrix.length; r += 2) {
+                    const row = matrix[r];
+                    for (let c = 0; c < row.length; c += 2) {
+                        if (row[c] !== '.') {
+                            const colorIdx = (tick + Math.floor((r + c) / 2)) % rainbowPalette.length;
+                            ctx.fillStyle = rainbowPalette[colorIdx];
+                            ctx.fillRect(
+                                Math.floor(startX + c * pSize - innerPad),
+                                Math.floor(startY + r * pSize - innerPad),
+                                Math.ceil(pSize * 2 + innerPad * 2),
+                                Math.ceil(pSize * 2 + innerPad * 2)
+                            );
+                        }
+                    }
+                }
+            } else if (game.bodyStage >= 2 || game.dogLevel >= 2) {
                 const pulse = 0.14 + 0.09 * Math.sin(dog.auraTimer);
                 ctx.fillStyle = game.dogLevel >= 5
                     ? `rgba(56, 189, 248, ${pulse})`
